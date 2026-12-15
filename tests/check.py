@@ -49,7 +49,7 @@ def browser_session(query=""):
 
 
 def numbers(page):
-    results = page.evaluate((ROOT / "tests/math.js").read_text(encoding="utf-8"))
+    results = page.evaluate((ROOT / "tests/math.js").read_text(encoding="utf-8").strip().rstrip(";"))
     print(len(results), "numerical checks passed", flush=True)
     (ROOT / "evidence/numerical.json").write_text(json.dumps(results, indent=2)+"\n")
 

@@ -86,11 +86,14 @@ def interactive(page):
     assert page.input_value("#iN")=="13"
     choose(page,9)
     page.select_option("#istate","5")
+    page.select_option("#inodes","1")
     page.select_option("#imode","2")
     settle(page)
     assert "3p" in page.inner_text("#metrics")
     box = page.locator("canvas").bounding_box()
     x, y = box["width"]*.5,box["height"]*.55
+    page.mouse.click(150,box["height"]+box["y"]-130)
+    settle(page)
     page.mouse.move(x,y)
     page.mouse.down()
     page.mouse.move(x+91,y+42,steps=5)
@@ -105,6 +108,12 @@ def interactive(page):
     page.click("#controls button")
     settle(page)
     assert "200" in page.inner_text("#metrics")
+    choose(page,11)
+    box=page.locator("canvas").bounding_box()
+    top=page.evaluate("document.querySelector('#intro').offsetTop+document.querySelector('#intro').offsetHeight+14")
+    page.mouse.click(box['width']*.2,box['y']+top+.902*(box['height']-top-78))
+    settle(page)
+    assert "Excluded" in page.inner_text("#metrics")
     choose(page,12)
     page.locator("#iv").press("Home")
     settle(page)
@@ -113,6 +122,7 @@ def interactive(page):
     settle(page)
     assert "5.025" in page.inner_text("#values")
     choose(page,13)
+    page.click("#controls button")
     page.mouse.click(x+51,y+20)
     assert page.input_value("#ix")!="2"
     choose(page,20)
@@ -234,9 +244,17 @@ if __name__=="__main__":
     with browser_session() as (page, url):
         log={"chrome":page.context.browser.version,"exhibits":verify(page)}
         log["DOM_after_160_and_320_switches"]=interactive(page)
+        print("PASS direct interaction, hidden rendering, switching",flush=True)
         log["preset_endpoint_samples"]=sweep(page)
+        print("PASS parameter sweep",flush=True)
         log["headless_paints_per_second"]=performance(page)
+        print("PASS timings",flush=True)
         mobile(page)
+        for _ in range(12):
+            page.reload()
+            page.wait_for_selector("#metrics b")
+            assert "3d" in page.inner_text("#metrics")
+        log["consecutive_successful_reloads"]=12
     log["mobile_width"]=390
     print("All interface checks passed",flush=True)
     (ROOT/"evidence/ui.json").write_text(json.dumps(log,indent=2)+"\n")
