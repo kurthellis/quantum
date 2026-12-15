@@ -93,3 +93,24 @@ export function scattering(E,U,a){
   }
 }
 
+// Exact Newtonian release from rest with numerical inversion of the
+// Kepler parameter. The animation stops before the first collision.
+export function drop(r0,mu,t){
+  const phase=t*sqrt(2*mu/r0**3)
+  let lo=0,hi=PI/2
+  for(let i=0;i<30;i++){
+    const a=(lo+hi)/2
+    if(a+sin(a)*cos(a)>phase)hi=a;else lo=a
+  }
+  return r0*cos((lo+hi)/2)**2
+}
+export const kpc=3.08567758149e16 // km
+// Distances in Mpc, lens-plane lengths in kpc. Static Euclidean thin lens.
+export function lens({mass,D,source}){
+  const Ds=1400,M=mass*1e11
+  const ein2=bend(M,kpc)*D*1000*(Ds-D)/Ds
+  const u=source*D/Ds
+  const root=sqrt(u*u+4*ein2)
+  return {R:sqrt(ein2),plus:(u+root)/2,minus:(u-root)/2,u,M,Ds}
+}
+

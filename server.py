@@ -13,6 +13,10 @@ IDENTITY = dict(app="quantum-001-astra63", root=ROOT.as_posix())
 PORTS = range(8743, 8750)
 
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 64
+
+
 class Lab(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path).path
@@ -44,7 +48,7 @@ def main():
     for port in [args.port] if args.port else PORTS:
         url = f"http://127.0.0.1:{port}/"
         try:
-            server = ThreadingHTTPServer(("127.0.0.1", port), Lab)
+            server = Server(("127.0.0.1", port), Lab)
         except OSError:
             if args.open:
                 try:

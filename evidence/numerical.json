@@ -1,0 +1,297 @@
+{
+  "01 square plateau": {
+    "actual": 0.999602112797695,
+    "expected": 1,
+    "tolerance": 0.0005
+  },
+  "01 triangle peak": {
+    "actual": 0.9997466970738759,
+    "expected": 1,
+    "tolerance": 0.0005
+  },
+  "01 sawtooth quarter": {
+    "actual": 0.49980105639884725,
+    "expected": 0.5,
+    "tolerance": 0.0005
+  },
+  "01 DFT first": {
+    "actual": 1.2733673854519645,
+    "expected": 1.2732395447351628,
+    "tolerance": 0.00015
+  },
+  "01 DFT even": {
+    "actual": 1.0489340839012054e-17,
+    "expected": 0,
+    "tolerance": 1e-09
+  },
+  "02 minimum product": {
+    "actual": 0.5000000000000004,
+    "expected": 0.5,
+    "tolerance": 1e-09
+  },
+  "03 symmetry": {
+    "actual": 0.13304814451027053,
+    "expected": 0.13304814451027053,
+    "tolerance": 1e-09
+  },
+  "03 first null, mm = 3.125": {
+    "actual": 3.56058421261392e-33,
+    "expected": 0,
+    "tolerance": 1e-09
+  },
+  "03 second null, mm = 9.375": {
+    "actual": 2.0752605604742026e-32,
+    "expected": 0,
+    "tolerance": 1e-09
+  },
+  "03 incoherent vs single": {
+    "actual": 0.9496412035517837,
+    "expected": 0.9496412035517837,
+    "tolerance": 1e-09
+  },
+  "03 empirical mean, mm": {
+    "actual": 0.009454442116431892,
+    "expected": 0,
+    "tolerance": 0.22
+  },
+  "04 Wien peak 5772 K, nm": {
+    "actual": 502.03949324324327,
+    "expected": 502.04,
+    "tolerance": 0.03
+  },
+  "04 integrated Planck / analytic radiance": {
+    "actual": 0.9999999964722959,
+    "expected": 1,
+    "tolerance": 1e-06
+  },
+  "05 below threshold": {
+    "actual": 0,
+    "expected": 0,
+    "tolerance": 1e-09
+  },
+  "05 above threshold eV": {
+    "actual": 1.3221009264,
+    "expected": 1.3221009264,
+    "tolerance": 1e-09
+  },
+  "06 mass shell": {
+    "actual": 3.999999999999999,
+    "expected": 4,
+    "tolerance": 1e-09
+  },
+  "06 photon at 500 nm": {
+    "actual": 2.479683968,
+    "expected": 2.479683968,
+    "tolerance": 1e-09
+  },
+  "07 packet norm t=0": {
+    "actual": 0.9999999999999998,
+    "expected": 1,
+    "tolerance": 1e-09
+  },
+  "07 packet norm t=8": {
+    "actual": 0.9999999999999988,
+    "expected": 1,
+    "tolerance": 1e-09
+  },
+  "07 mean position t=3": {
+    "actual": 6,
+    "expected": 6,
+    "tolerance": 1e-09
+  },
+  "07 Schrodinger imaginary residual": {
+    "actual": 4.5665971004638095e-08,
+    "expected": 0,
+    "tolerance": 2e-07
+  },
+  "08 well norm": {
+    "actual": 0.9999999999999997,
+    "expected": 1,
+    "tolerance": 1e-09
+  },
+  "08 threshold transmission": {
+    "actual": 0.5,
+    "expected": 0.5,
+    "tolerance": 1e-09
+  },
+  "08 resonance": {
+    "actual": 1,
+    "expected": 1,
+    "tolerance": 1e-09
+  },
+  "08 flux R+T at 0.2": {
+    "actual": 0.9999428469925737,
+    "expected": 1,
+    "tolerance": 0.0005
+  },
+  "08 flux R+T at 1.5": {
+    "actual": 0.9997928054657527,
+    "expected": 1,
+    "tolerance": 0.0005
+  },
+  "08 flux R+T at 2": {
+    "actual": 0.999855083503671,
+    "expected": 1,
+    "tolerance": 0.0005
+  },
+  "08 flux R+T at 2.5": {
+    "actual": 0.9999557189974384,
+    "expected": 1,
+    "tolerance": 0.0005
+  },
+  "08 flux R+T at 4": {
+    "actual": 1.0000641900049025,
+    "expected": 1,
+    "tolerance": 0.0005
+  },
+  "09 max radial error 14 orbitals": {
+    "actual": 7.384602673798923e-08,
+    "expected": 0,
+    "tolerance": 1e-05
+  },
+  "09 max angular error 14 orbitals": {
+    "actual": 6.222206897610327e-06,
+    "expected": 0,
+    "tolerance": 1e-05
+  },
+  "09 sampled 3d mean radius a0": {
+    "actual": 10.504027603897299,
+    "expected": 10.5,
+    "tolerance": 0.09
+  },
+  "09 2s spherical node": {
+    "actual": 0,
+    "expected": 0,
+    "tolerance": 1e-09
+  },
+  "09 3d diagonal node": {
+    "actual": 7.603539701345812e-19,
+    "expected": 0,
+    "tolerance": 1e-09
+  },
+  "10 60 degrees": {
+    "actual": 0.75,
+    "expected": 0.75,
+    "tolerance": 1e-09
+  },
+  "10 opposite": {
+    "actual": 0,
+    "expected": 0,
+    "tolerance": 1e-09
+  },
+  "11 exclusion": {
+    "actual": 0,
+    "expected": 0,
+    "tolerance": 1e-09
+  },
+  "11 symmetric normalization": {
+    "actual": 1.0000000000000004,
+    "expected": 1,
+    "tolerance": 1e-09
+  },
+  "11 antisymmetric sign": {
+    "actual": -2.023024289185204,
+    "expected": -2.023024289185204,
+    "tolerance": 1e-09
+  },
+  "12 moving tick": {
+    "actual": 2.5,
+    "expected": 2.5,
+    "tolerance": 1e-09
+  },
+  "12 diagonal path length": {
+    "actual": 1.25,
+    "expected": 1.25,
+    "tolerance": 1e-09
+  },
+  "13 worst interval deviation": {
+    "actual": 5.435651928564766e-13,
+    "expected": 0,
+    "tolerance": 1e-10
+  },
+  "13 moving rod endpoint": {
+    "actual": 2.0000000000000004,
+    "expected": 2,
+    "tolerance": 1e-09
+  },
+  "14 traveler years": {
+    "actual": 5.999999999999999,
+    "expected": 6,
+    "tolerance": 1e-09
+  },
+  "15 result 0.9 plus 0.9": {
+    "actual": 0.994475138121547,
+    "expected": 0.994475138121547,
+    "tolerance": 1e-09
+  },
+  "16 field invariant": {
+    "actual": 0.3140464850831797,
+    "expected": 0.31404648508317956,
+    "tolerance": 1e-09
+  },
+  "16 co-moving B": {
+    "actual": 0,
+    "expected": 0,
+    "tolerance": 1e-09
+  },
+  "16 orthogonality": {
+    "actual": 0,
+    "expected": 0,
+    "tolerance": 1e-09
+  },
+  "17 displacement at short time": {
+    "actual": 5.999949999859118,
+    "expected": 5.99995,
+    "tolerance": 1e-08
+  },
+  "17 transverse rate": {
+    "actual": 0.9999916666431864,
+    "expected": 0.9999916666666666,
+    "tolerance": 1e-08
+  },
+  "18 trace": {
+    "actual": 2.5,
+    "expected": 2.5,
+    "tolerance": 1e-09
+  },
+  "18 determinant": {
+    "actual": 1.3599999999999997,
+    "expected": 1.36,
+    "tolerance": 1e-09
+  },
+  "18 metric contraction": {
+    "actual": 1.6999999999999997,
+    "expected": 1.7,
+    "tolerance": 1e-09
+  },
+  "19 solar limb arcseconds": {
+    "actual": 1.7511919253988788,
+    "expected": 1.751,
+    "tolerance": 0.003
+  },
+  "20 horizon km": {
+    "actual": 29.532500000000002,
+    "expected": 29.5325,
+    "tolerance": 1e-09
+  },
+  "20 exterior rate": {
+    "actual": 0.5,
+    "expected": 0.5,
+    "tolerance": 1e-09
+  },
+  "20 far field": {
+    "actual": 0.9999999949999999,
+    "expected": 1,
+    "tolerance": 1e-08
+  },
+  "20 rain crosses r=1": {
+    "actual": 1,
+    "expected": 1,
+    "tolerance": 1e-09
+  },
+  "20 Schwarzschild dt/dtau": {
+    "actual": 1.5197457281690419,
+    "expected": 1.5197457279831812,
+    "tolerance": 1e-08
+  }
+}
