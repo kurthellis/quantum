@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quantum — The Living Universe</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="-24 -24 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><ellipse rx="21" ry="8" transform="rotate(-36)"/><ellipse rx="21" ry="8" transform="rotate(36)"/><ellipse rx="21" ry="8" transform="rotate(90)"/></g><circle r="3" fill="#fff"/><circle cx="16" cy="-13" r="2.6" fill="currentColor"/></svg>Quantum<span>The Living Universe</span></div>
+<nav><button id="prev" title="Previous exhibit (←)"></button><button id="browse">Exhibits <b></b></button><button id="next" title="Next exhibit (→)"></button></nav>
+<div class="tools"><button id="guide">Field guide</button><button id="wide" title="Hide controls (H)"></button><button id="full" title="Fullscreen (F)"></button></div>
+</header>
+<main>
+<section id="stage">
+<div id="intro"><div id="gallery" class="eyebrow"></div><h1></h1><div id="question"></div></div>
+<canvas aria-label="Interactive physics experiment"></canvas>
+<div class="camera"><button id="zoomIn" title="Zoom in"></button><button id="zoomOut" title="Zoom out"></button><button id="home" title="Reset camera"></button></div>
+<footer>
+<div id="hint"></div>
+<div id="transport">
+<button id="play" title="Pause"></button><button id="reset" title="Reset experiment"></button>
+<select id="speed" aria-label="Simulation speed"><option value=".1">0.1×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+<button id="grid" title="Toggle reference grid">Grid</button>
+</div>
+<div id="stamp"></div>
+</footer>
+</section>
+<aside>
+<section><div class="row"><h2>Experiment</h2><select id="preset" aria-label="Experiment preset"></select></div>
+<div id="controls"></div></section>
+<section class="reads"><div id="metrics"></div></section>
+<details open><summary>Living equations</summary>
+<div id="equations"></div><div id="values"></div>
+<div class="small">Select a symbol to see what it means.</div></details>
+<button id="learn">Explore the physics</button>
+</aside>
+</main>
+<dialog id="library"><div class="row"><h2>Exhibits</h2><button class="close" title="Close"></button></div><div id="collection"></div></dialog>
+<dialog id="book"><div class="row"><div class="eyebrow">Field guide</div><button class="close" title="Close"></button></div><h2></h2>
+<div id="tabs"><button>Intuition</button><button>Mathematics</button><button>Explore</button></div><article></article></dialog>
+<div id="tip" hidden></div>
+<script type="module" src="app.js"></script>
+</body></html>
