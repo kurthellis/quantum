@@ -84,5 +84,6 @@ export function orbital(index){
     }
     return Float32Array.from(out)
   }
-  return {n,l,m,size,psi,P,peak,peakR,peaks,maxPsi,sample,iso,total}
+  const enclosed=r=>cdf[Math.min(cdf.length-1,Math.max(0,Math.round(r/dr)))]/total
+  return {n,l,m,size,psi,P,peak,peakR,peaks,maxPsi,sample,iso,total,enclosed}
 }

@@ -163,7 +163,7 @@ export const gravity={
  'In a falling elevator an object floats beside you. Make that elevator large enough and the directions toward the planet differ across it. The swarm stretches along the fall and narrows sideways.',
  'Each point starts at rest on a small sphere. For Newtonian point gravity, r = r₀ cos²η with t = √(r₀³/2μ)(η + sin η cos η). Bisection inverts time. Subtracting the falling center reveals relative motion. The translucent grid marks the initial shape. The loop stops before collision.|The second equation is the first-order tidal approximation. General relativity describes relative acceleration of neighboring geodesics with spacetime curvature. This experiment models the Newtonian limit, without solving Einstein’s equations.',
  'Compare the local elevators. In a uniformly accelerating lift in empty space, released objects drop by gt²/2 relative to the floor, just as in a supported laboratory in a uniform gravitational field. In the freely falling lab they float. Both sketches neglect gradients.|Return to the swarm and halve release radius. The initial tidal coefficient increases eightfold. How much survives as the lab shrinks?'
- ],sources:[['UC San Diego · Tides and the tidal tensor','https://courses.physics.ucsd.edu/2019/Winter/physics141/Lectures/Lecture14/renaud_thesis.pdf#page=32'],['Hamilton · General relativity','https://jila.colorado.edu/~ajsh/courses/astr5770_25/grbook.pdf']],draw:tides
+ ],sources:[['Rice · Free fall from rest','https://www.ruf.rice.edu/~baring/astr350/astr350_2021_lec_1028.pdf#page=4'],['UC San Diego · Tides and the tidal tensor','https://courses.physics.ucsd.edu/2019/Winter/physics141/Lectures/Lecture14/renaud_thesis.pdf#page=32'],['Hamilton · General relativity','https://jila.colorado.edu/~ajsh/courses/astr5770_25/grbook.pdf']],draw:tides
 },
 18:{
  title:'What on Earth Is a Tensor?',question:'Can every entry change while the physical relationship stays put?',kind:'Basis rotation',camera:[-.57,.25,1],orbit:.038,
@@ -187,7 +187,7 @@ export const gravity={
 },
 19:{
  title:'Gravity Bends Light',question:'How can one source make two images, or even a luminous ring?',kind:'Thin lens',camera:[.34,.21,1],
- inputs:{mass:['Lens mass',.25,3,.05,1.55,' ×10¹¹ M☉'],D:['Observer to lens',200,1100,10,620,' Mpc'],source:['Source offset',-5,5,.05,.6,' kpc'],b:['Test impact',.65,6,.05,3,' kpc'],mode:['View',['Rays + sky','Sky only']]},
+ inputs:{mass:['Lens mass',.25,3,.05,1.55,' ×10¹¹ M☉'],D:['Observer to lens',200,1100,10,620,' Mpc'],source:['Source offset',-5,5,.05,1.25,' kpc'],b:['Test impact',.65,6,.05,3,' kpc'],mode:['View',['Rays + sky','Sky only']]},
  presets:{'Two arcs':{},'Einstein ring':{source:0,mode:1},'Large offset':{source:3.5},'Small mass':{mass:.4}},
  eq:'[α] ≈ 4[G][M] / ([b][c]²)<br>[u] = [x] − [Rᴱ]² / [x]',
  symbols:{

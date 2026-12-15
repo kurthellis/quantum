@@ -29,6 +29,11 @@
     "expected": 0.5,
     "tolerance": 1e-09
   },
+  "02 quadrature pointwise error": {
+    "actual": 2.927870258670991e-05,
+    "expected": 0,
+    "tolerance": 0.0001
+  },
   "03 symmetry": {
     "actual": 0.13304814451027053,
     "expected": 0.13304814451027053,

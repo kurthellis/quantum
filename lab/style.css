@@ -93,3 +93,9 @@ a{color:var(--blue)}
   #grid{font-size:0;gap:0}
 }
 
+.symbol.related{background:#ffffff1e;outline:1px solid currentColor}
+#controls label.related,#metrics[data-emphasis="0"] div:nth-child(1),#metrics[data-emphasis="1"] div:nth-child(2),#metrics[data-emphasis="2"] div:nth-child(3),#metrics[data-emphasis="3"] div:nth-child(4){
+  background:#65e8ff0b;outline:1px solid #75e4f389;outline-offset:5px;border-radius:3px
+}
+.connection{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font:13px Consolas;color:var(--blue)}
+

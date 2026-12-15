@@ -24,6 +24,11 @@ async () => {
   check('01 DFT first',dft(0,1),4/PI,.00015)
   check('01 DFT even',dft(0,4),0)
   check('02 minimum product',.73*sqrt(integrate(p=>p*p*physics.gaussian(p,1/1.46),-10,10)),.5)
+  const {buildModes}=await import('/waves.js')
+  const modes=buildModes(1,sqrt(5)/2,3,2)
+  const deviation=max(...modes.sum.map(([x,re,im])=>hypot(re-expEnvelope(x)*cos(3*x+x*x/2),im-expEnvelope(x)*sin(3*x+x*x/2))))
+  function expEnvelope(x){return Math.exp(-x*x/4)}
+  check('02 quadrature pointwise error',deviation,0,.0001)
   const p={gap:80,wave:500,slit:20,distance:1,mode:0}
   check('03 symmetry',diffraction(-3.9,p),diffraction(3.9,p))
   check('03 first null, mm = 3.125',diffraction(3.125,p),0)

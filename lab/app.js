@@ -1,3 +1,4 @@
+import {highlight} from './links.js'
 import {brush,clamp,palette,fmt} from './draw.js'
 import {exhibits} from './collection.js'
 const $=s=>document.querySelector(s)
@@ -36,6 +37,9 @@ function tick(now){
     state.refresh=now
     const html=Object.entries(metrics).map(([name,val],i)=>'<div>'+name+'<b style="color:'+palette[i]+'">'+val+'</b></div>').join('')
     if(state.metrics!==html){$('#metrics').innerHTML=html;state.metrics=html}
+    if(!tip.hidden&&tip.querySelector('.connection')){
+      const m=$('#metrics'),el=m.children[m.dataset.emphasis];if(el)tip.querySelector('.connection').textContent=el.firstChild.textContent+'   '+el.lastChild.textContent
+    }
     if($('#values').textContent!==result)$('#values').textContent=result
     }
     dirty=false
@@ -79,8 +83,9 @@ function update(k,v,manual=true){
   request()
 }
 function syncCamera(){
+  equation()
   const p=state.p
-  state.flat=n===20&&[2,3].includes(p.view)||n===17&&p.lab===1
+  state.flat=n===2&&p.parts===1||n===20&&[2,3].includes(p.view)||n===17&&p.lab===1
   state.section=n===9&&p.mode>=3||n===19&&p.mode===1
   $('.camera').hidden=!e.camera||state.flat
   canvas.style.cursor=e.camera&&!state.flat&&!state.section?'grab':e.place?'crosshair':'default'
@@ -88,17 +93,18 @@ function syncCamera(){
   $('#play').hidden=$('#speed').hidden=!!e.still||state.section
 }
 function reset(which=0){
-  state?.dispose?.();state={repaint:request,t:0,p:{},grid:e.grid??true,spatial:!!e.camera,cache:{},count:0}
+  hideTip();state?.dispose?.();delete canvas.dataset.rays;state={repaint:request,t:0,p:{},grid:e.grid??true,spatial:!!e.camera,cache:{},count:0}
   camera();$('#grid').classList.toggle('active',state.grid)
   $('#speed').value=1;$('#preset').value=which
   const pres=Object.values(e.presets)[which]
   for(const [k,[name,a,b,step,start]] of Object.entries(e.inputs))update(k,pres[k]??(Array.isArray(a)?b||0:start),false)
   if(n===9&&![9,10,12].includes(state.p.state))state.camera.pitch=.22;play(!e.still&&!matchMedia('(prefers-reduced-motion: reduce)').matches);syncCamera()
 }
-function hideTip(){tip.hidden=true;pinned=null}
+function hideTip(){if(!tip.hidden)highlight(n);tip.hidden=true;pinned=null}
 function info(el){
   const [name,units,why]=e.symbols[el.textContent].split('|')
-  tip.innerHTML='<strong style="color:'+el.style.color+'">'+name+' · '+units+'</strong>'+why
+  const live=highlight(n,el.textContent,state.p)
+  tip.innerHTML='<strong style="color:'+el.style.color+'">'+name+' · '+units+'</strong>'+why+(live?'<div class="connection">'+live+'</div>':'')
   tip.hidden=false
   const r=el.getBoundingClientRect()
   tip.style.left=clamp(r.left-90,10,innerWidth-tip.offsetWidth-12)+'px'
@@ -126,7 +132,14 @@ function open(id){
     const btn=document.createElement('button');btn.textContent=e.action[0]
     btn.onclick=()=>{e.action[1](state);request()};controls.append(btn)
   }
-  $('#equations').innerHTML=e.eq.replace(/\[(.*?)\]/g,(_,s)=>{
+  $('aside').scrollTop=0;reset()
+}
+function equation(){
+  const eq=e.equations?.(state.p)||e.eq
+  if(state.eq===eq)return
+  state.eq=eq
+  hideTip()
+  $('#equations').innerHTML=eq.replace(/\[(.*?)\]/g,(_,s)=>{
     if(!e.symbols[s])throw Error('Missing symbol '+s)
     return '<button class="symbol" style="color:'+palette[Object.keys(e.symbols).indexOf(s)%6]+'">'+s+'</button>'
   })
@@ -135,7 +148,6 @@ function open(id){
     el.onmouseleave=el.onblur=()=>{if(!pinned)hideTip()}
     el.onclick=()=>{if(pinned===el)hideTip();else{pinned=el;info(el)}}
   }
-  $('aside').scrollTop=0;reset()
 }
 function navigate(delta){
   const ids=Object.keys(exhibits).map(Number)
@@ -174,10 +186,12 @@ canvas.onwheel=ev=>{if(e.camera&&!state.flat){ev.preventDefault();zoom(Math.exp(
 canvas.onpointerdown=ev=>{
   canvas.setPointerCapture(ev.pointerId)
   drag=[ev.clientX,ev.clientY]
+  if(e.probe?.(state,ev.offsetX,ev.offsetY,true)){drag.probe=true;return}
   if(e.place)e.place(state,ev.offsetX,ev.offsetY,update)
 }
 canvas.onpointermove=ev=>{
   if(!drag)return
+  if(drag.probe){e.probe(state,ev.offsetX,ev.offsetY,false);return}
   if(e.camera&&!state.flat&&!state.section){
     if(e.orbit&&state.running)play(false);state.auto=false
     state.camera.yaw+=(ev.clientX-drag[0])*.008

@@ -67,6 +67,7 @@ function massShell(d,s,p,t){
   return [{'Massive E':fmt(E,3)+' eV','Photon E':fmt(light,3)+' eV','Massive p':fmt(q,3)+' eV/c','γ   /   K (eV)':fmt(g,3)+' / '+fmt(K,3)},
     fmt(E**2,3)+' = '+fmt(q**2,3)+' + '+fmt(rest**2,3)+' eV²']
 }
+const hues=seq(48,i=>'hsl('+i*7.5+' 92% 68%)')
 function complex(d,s,p,t){
   const {w,H,X,top,label,graph,project,path,line,dot,axes,g}=d
   const time=(p.time+t*.58)%10,fn=x=>packet(x,p.width,p.k,time)
@@ -75,16 +76,24 @@ function complex(d,s,p,t){
   axes(map,.65,['x','Re','Im'])
   const points=seq(721,i=>{
     const a=i/360-1,x=center+a*span,{re,im,phase}=fn(x)
-    return {base:map(a,0,0),pt:map(a,.36*re/norm,.36*im/norm),hue:'hsl('+phase*180/PI+' 92% 68%)'}
+    return {base:map(a,0,0),pt:map(a,.36*re/norm,.36*im/norm),hue:(Math.round(phase*48/TAU)%48+48)%48}
   })
-  for(let i=1;i<points.length;i++){
-    const {pt,base,hue}=points[i]
-    g.globalAlpha=.18
-    path([points[i-1].base,points[i-1].pt,pt,base],hue,0,hue)
-    g.globalAlpha=1;line(points[i-1].pt,pt,hue,2.6)
+  const groups=seq(48,()=>[])
+  for(let i=1;i<points.length;i++)groups[points[i].hue].push(i)
+  g.globalAlpha=.23
+  for(const [k,indices] of groups.entries()){
+    g.beginPath()
+    for(const i of indices){
+      const a=points[i-1],b=points[i]
+      g.moveTo(a.base[0],a.base[1]);g.lineTo(a.pt[0],a.pt[1])
+      g.lineTo(b.pt[0],b.pt[1]);g.lineTo(b.base[0],b.base[1]);g.closePath()
+    }
+    g.fillStyle=hues[k];g.fill()
   }
+  g.globalAlpha=1
+  for(const [k,indices] of groups.entries())d.strokes(indices.map(i=>[points[i-1].pt,points[i].pt]),hues[k],2.5)
   label('Phase  ·  arg ψ',w*.13,top+20,W,13)
-  for(let i=0;i<100;i++)d.rect(w*.07+i*w*.0012,top+35,w*.0012+1,4,'hsl('+3.6*i+' 92% 68%)')
+  hues.forEach((color,i)=>d.rect(w*.07+i*w*.0025,top+35,w*.0025+1,4,color))
   label('t = '+fmt(time),w*.84,top+20,W,14)
   const left=center-span,right=center+span
   const y=top+H*.72,h=H*.189
@@ -174,12 +183,14 @@ function pauli(d,s,p,t){
     line(map(0,i/12,0),map(1,i/12,0),L)
   }
   const batches={[C]:[],[A]:[],[L]:[]}
-  for(let j=0;j<=78;j++){
-    const y=j/78
-    for(let i=0;i<78;i++){
-      const x=i/78,z=fn(x,y),v=fn(x+1/78,y)
-      const k=z>0?C:A
-      batches[abs(z)<.05?L:k].push([map(x,y,z),map(x+1/78,y,v)])
+  const res=56
+  for(let j=0;j<=res;j++){
+    const y=j/res
+    let a=map(0,y,0)
+    for(let i=0;i<res;i++){
+      const x=(i+1)/res,z=fn(x,y),b=map(x,y,z)
+      batches[abs(z)<.05?L:z>0?C:A].push([a,b])
+      a=b
     }
   }
   for(const k of [L,C,A])d.strokes(batches[k],k+'a0',1.25)
@@ -301,7 +312,7 @@ export const quantum={
  'The sphere describes possible preparations of a two-outcome system. A Stern–Gerlach analyzer tests the state along a chosen direction. Each batch here uses fresh copies. The sphere is a state space, with no spinning material surface.',
  'For a pure spin-½ state, the dot product is cos α where α separates the arrows. Thus P↑ = cos²(α/2). Shots are independent Bernoulli trials. Changing controls clears the sample.|The separate dial plots the coefficients (cos θ/2, sin θ/2) of I and −iσ for a rotation. It illustrates the operator independently of the measured state.',
  'Compare 0°, 360° and 720°. At one full turn every spinor acquires a minus sign. A global sign alone changes no probability. Rotate only one coherent interferometer arm and that sign becomes a relative phase that can swap bright and dark outputs.'
- ],sources:[['Princeton · Spin rotations and SU(2)','https://bernevig.lab.princeton.edu/teaching/phy505-week06.pdf'],['JILA · Bloch sphere','https://jila.colorado.edu/sites/default/files/2024-05/Schlossberger-thesis.pdf#page=22']],draw:bloch
+ ],sources:[['Southern Illinois · Measurement probabilities','https://www2.physics.siu.edu/~shajesh/rp/files/QM-lnotes.pdf#page=22'],['Princeton · Spin rotations and SU(2)','https://bernevig.lab.princeton.edu/teaching/phy505-week06.pdf'],['JILA · Bloch sphere','https://jila.colorado.edu/sites/default/files/2024-05/Schlossberger-thesis.pdf#page=22']],draw:bloch
 },
 11:{
  title:'Why We Cannot Walk Through Walls',question:'What vanishes when two fermions try to share a complete state?',camera:[-.54,.47,1],orbit:.083,kind:'Exchange symmetry',

@@ -42,8 +42,8 @@ function cloud(d,s,p,o){
     const a=bins[j],b=bins[j+1],v=(a+b)*p.light/(w<600?190:154)
     if(v===0){data[i+3]=0;continue}
     const t=b/(a+b),k=v/(v+1.7),shine=clamp((v-3)/15)
-    data[i]=k*(30+420*t)+140*shine;data[i+1]=k*(326-152*t)+120*shine
-    data[i+2]=k*(510-449*t)+170*shine;data[i+3]=255*clamp(min((i/4/width),height-i/4/width)/36)
+    data[i]=k*(30+420*t)+100*shine;data[i+1]=k*(326-152*t)+88*shine
+    data[i+2]=k*(510-449*t)+110*shine;data[i+3]=255*clamp(min((i/4/width),height-i/4/width)/36)
   }
   layer.putImageData(image,0,0)
   const halo=cache.halo??=surface(Math.ceil(width/5),Math.ceil(height/5))
@@ -51,6 +51,15 @@ function cloud(d,s,p,o){
   g.save();g.globalCompositeOperation='lighter'
   g.globalAlpha=.66;g.drawImage(halo.canvas,0,top,width,height)
   g.globalAlpha=1;g.drawImage(layer.canvas,0,top);g.restore()
+  if(s.probe!==undefined){
+    const r=o.size*1.25*s.probe
+    if(slice){
+      const a=p.slice/100*o.size
+      if(r>abs(a))d.circle([X,Y],camera.zoom*size*sqrt(r*r-a*a)/o.size,G+'b0')
+    }else{
+      d.mesh((u,v)=>map(r*sin(v*Math.PI)*cos(TAU*u),r*cos(v*Math.PI),r*sin(v*Math.PI)*sin(TAU*u)),24,14,G,.32)
+    }
+  }
   if(!slice&&p.nodes){
     // The selected real harmonics have |m| meridian planes and
     // l−|m| cones (including the equator) in addition to spherical zeros.
@@ -87,7 +96,17 @@ function hydrogen(d,s,p){
   rect(left-7,y-24,u+15,v+44,'#050912ad')
   const chart=graph([left,y,u,v],0,o.size*1.25,0,o.peak*1.08)
   chart.plot(o.P,C,1.7,true)
-  label(small?'P(r)':'Radial probability  ·  P(r)',left,y-12,W,12,'left')
+  s.probeBox={left,y,u,v}
+  if(s.probe!==undefined){
+    const r=o.size*1.25*s.probe
+    line(chart.at(r,0),chart.at(r,o.peak),G,1.5)
+    dot(chart.at(r,o.P(r)),3,G)
+    const x=left+u+20
+    rect(x-5,base-55,148,54,'#050912ce')
+    label(fmt(r)+' a₀',x,base-42,G,12,'left')
+    label(fmt(o.enclosed(r)*100,1)+'% inside',x,base-21,W,13,'left')
+  }
+  label(small?'P(r)':'P(r)  ·  Drag to probe radius',left,y-12,W,12,'left')
   for(const [a] of o.peaks.slice(1))line(chart.at(a,0),chart.at(a,o.peak),A,1,false,[2,3])
   dot(chart.at(o.peakR,o.peak),2.7)
   label('0',left,y+v+12,M,11,'left')
@@ -98,17 +117,28 @@ function hydrogen(d,s,p){
     dot([left+4,top+43],3,C);label('+ phase',left+14,top+43,C,12,'left')
     dot([left+4,top+65],3,A);label('− phase',left+14,top+65,A,12,'left')
   }
-  if(p.mode>=3)label('Slice at '+fmt(p.slice*o.size/100)+' a₀',X,base-10,W)
+  if(p.mode>=3&&s.probe===undefined)label('Slice at '+fmt(p.slice*o.size/100)+' a₀',X,base-10,W)
   return [{'Radial nodes':o.n-o.l-1,'Angular nodes':o.l,'Peak radius':fmt(o.peakR)+' a₀','State':names[p.state]},
     'n − ℓ − 1 = '+o.n+' − '+o.l+' − 1 = '+(o.n-o.l-1)+' radial nodes']
 }
 export const atoms={
   9:{
     title:'The Secret Shapes of Electrons',question:'Where would a measurement find the electron?',
+    probe(s,x,y,start){
+      if(!s.probeBox)return false
+      const {left,y:top,u,v}=s.probeBox
+      if(start&&(x<left-7||x>left+u+7||y<top-12||y>top+v+10)){
+        if(s.probe!==undefined){delete s.probe;s.repaint()}
+        return false
+      }
+      s.probe=clamp((x-left)/u)
+      s.repaint()
+      return true
+    },
     kind:'Hydrogen · 3D',camera:[-.67,1.18,1],orbit:.075,
     inputs:{state:['Orbital',names,9],nodes:['Nodes',['Hidden','Show zeros']],mode:['View',['Phase cloud','Density cloud','Isodensity','xz section','xy section','yz section']],level:['Isodensity',.1,60,.1,8,'%'],slice:['Section offset',-80,80,1,0,'%'],light:['Exposure',30,230,5,105,'%']},
     presets:{'Four lobes':{},'Radial node':{state:1,mode:3},'Twin shells':{state:5,mode:2,level:1},'Ground state':{state:0,mode:1},'Six petals':{state:12},'Nodes':{state:5,nodes:1}},
-    change(s,k){if(k==="state"||k==="mode")s.camera.pitch=[9,10,12].includes(s.p.state)?1.18:.22;if(k==='nodes'&&s.p.nodes&&s.p.mode>=3)s.p.mode=0;if(k==='level')s.p.mode=2;if(k==='slice'&&s.p.mode<3)s.p.mode=3;document.querySelector('#imode').value=s.p.mode},
+    change(s,k){if(k==="state")delete s.probe;if(k==="state"||k==="mode")s.camera.pitch=[9,10,12].includes(s.p.state)?1.18:.22;if(k==='nodes'&&s.p.nodes&&s.p.mode>=3)s.p.mode=0;if(k==='level')s.p.mode=2;if(k==='slice'&&s.p.mode<3)s.p.mode=3;document.querySelector('#imode').value=s.p.mode},
     eq:'[ψ] = [R]([r]) [Y]([θ], [φ])<br>[ρ] = |[ψ]|²   ·   [P]([r]) = [r]² |[R]|²<br>[N] = [n] − [ℓ] − 1',
     symbols:{
       'ψ':'Wavefunction|a₀⁻³ᐟ²|The amplitude at a point. Cyan and amber mark opposite signs of a real orbital at a common instant. Squaring removes this sign.',
@@ -126,7 +156,7 @@ export const atoms={
     notes:[
       'Think of the cloud as a record of many detections on identically prepared atoms. Each experiment contributes just one dot. Rotate it to see how the lobes fit together.|The signs are phases, not electric charges. Opposite amplitudes can cancel. Nothing here follows an electron around a path.',
       'Analytical nonrelativistic hydrogen with a fixed proton. The normalized radial function uses associated Laguerre polynomials. Real spherical harmonics use m > 0 for cosine and m < 0 for sine. These labels specify real combinations, not definite signed Lz except at zero.|The cloud uses a numerical radial CDF and angular rejection sampling. Points stay fixed while the camera turns. Isodensity samples roots of ρ as a percentage of its maximum. Section offset is a percentage of the framing radius. Glow and exposure are cosmetic. A projection can hide nodes. Show zeros overlays radial nodes in green and angular nodes in violet on the 3D views. Each guide shows only a finite patch of the zero set.',
-      'Predict which is larger for 1s, the density at the nucleus or a little way out. Now compare the section with the radial peak. Integrating ρ over angles multiplies the normalized radial factor by r², so P(0) vanishes even for 1s.|Try 3p. Move the slice or lower the surface level to reveal the inner lobe. A slice lying on a nodal plane is completely dark.'
-    ],sources:[['University of Washington · Hydrogen wavefunctions','https://faculty.washington.edu/seattle/physics441/reading%202011/hydrogen-griffiths.pdf#page=9'],['Georgia State · Hydrogen radial probabilities','https://www.hyperphysics.phy-astr.gsu.edu/hbase/hydwf.html']],draw:hydrogen
+      'Predict which is larger for 1s, the density at the nucleus or a little way out. Now compare the section with the radial peak. Drag across the radial inset. A green sphere encloses the reported probability. Click elsewhere to clear the probe. Integrating ρ over angles multiplies the normalized radial factor by r², so P(0) vanishes even for 1s.|Try 3p. Move the slice or lower the surface level to reveal the inner lobe. A slice lying on a nodal plane is completely dark.'
+    ],sources:[['Delaware · Orbital building blocks','https://www1.udel.edu/pchem/C444/spLectures2009/04212009/04212009b.pdf'],['University of Washington · Hydrogen wavefunctions','https://faculty.washington.edu/seattle/physics441/reading%202011/hydrogen-griffiths.pdf#page=9'],['Georgia State · Hydrogen radial probabilities','https://www.hyperphysics.phy-astr.gsu.edu/hbase/hydwf.html']],draw:hydrogen
   }
 }

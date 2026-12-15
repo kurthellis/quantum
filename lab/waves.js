@@ -3,8 +3,9 @@ import {coefficient,dft,target,gaussian,diffraction,sampleScreen,spectrum,peak,r
 
 function fourier(d,s,p,t){
   const {w,H,top,label,graph,path,line,circle,dot,arrow,rect,glow,g}=d
-  const phase=t*1.35+.36, x=w*.23,y=top+H*.32,r=min(w*.098,H*.16)
+  const phase=t*1.35+.36, x=w*.227,y=top+H*.32,r=min(w*(p.N>23?.079:.098),H*.16)
   const terms=seq(p.N,i=>coefficient(p.wave,i+1))
+  const N=[16,32,64,128][p.samples],bins=p.mode?min(p.N,N/2-1):p.N
   const sum=q=>terms.reduce((z,b,i)=>z+b*sin((i+1)*q),0)
   const color=i=>[C,V,A,G,P][i%5]
   const left=.445*w,right=.94*w,origin=[x,y]
@@ -20,21 +21,28 @@ function fourier(d,s,p,t){
   const chart=graph([left,y-r*1.52,right-left,3.04*r],0,TAU*1.25,-1.52,1.52)
   chart.plot(a=>target(p.wave,phase-a),M,1.5,false,720,[4,5])
   chart.plot(a=>sum(phase-a),C,2.6,false,720)
+  if(p.mode){
+    for(let i=0;i<2*N;i++){
+      const phaseAtSample=TAU*(i+.5)/N,age=(phase%TAU)+TAU-phaseAtSample
+      if(age<0||age>1.25*TAU)continue
+      circle(chart.at(age,target(p.wave,phaseAtSample)),N<=32?2.7:1.4,A,A,0)
+    }
+  }
   line(q,[left,q[1]],C,1,false,[4,4]);dot([left,q[1]],4,C)
   label('Rotating amplitudes',x,top+12,W,14)
   label('Σ  Partial sum',w*.57,top+12,C,14)
   label('Target',w*.856,top+12,M,13)
-  const base=top+H*.95,bh=H*.215,barW=(right-left)/max(15,p.N)
-  label(p.mode?'DFT  ·  128 samples':'Harmonic amplitudes',left,base-bh-24,A,13,'left')
+  const base=top+H*.95,bh=H*.215,barW=(right-left)/max(15,bins)
+  label(p.mode?'DFT  ·  '+N+' samples':'Harmonic amplitudes',left,base-bh-24,A,13,'left')
   label('Components',w*.06,base-bh-24,W,13,'left')
-  const sampled=s.cache.dft??=seq(p.N,i=>dft(p.wave,i+1))
+  const sampled=s.cache.dft??=seq(p.N,i=>dft(p.wave,i+1,N))
   let lineIndex=0
   const rows=min(j,5)
   terms.forEach((b,i)=>{
     const k=i+1,x=left+barW*(i+.5),amp=p.mode?sampled[i]:abs(b),height=bh*amp/1.35
-    rect(x-barW*.27,base-height,barW*.54,height,A+'a3')
-    if(height>1){line([x-barW*.27,base-height],[x+barW*.27,base-height],A,2);glow([x,base-height],barW,A,.34)}
-    if(i===0||k%(p.N>20?5:3)===0)label(k,x,base+16,M,11)
+    if(k<=bins)rect(x-barW*.27,base-height,barW*.54,height,A+'a3')
+    if(k<=bins&&height>1){line([x-barW*.27,base-height],[x+barW*.27,base-height],A,2);glow([x,base-height],barW,A,.34)}
+    if(k<=bins&&(i===0||k%(bins>20?5:3)===0))label(k,x,base+16,M,11)
     if(!b||lineIndex>=rows)return
     const yy=base-bh+(lineIndex+.5)*bh/rows,hh=bh/rows*.37
     label(k+'×',w*.06,yy,M,12)
@@ -44,6 +52,23 @@ function fourier(d,s,p,t){
   line([left,base],[right,base],L);label('k',right+10,base+10,M)
   return [{'Sum':fmt(sum(phase),3),'Fundamental':fmt(p.mode?sampled[0]:terms[0],4),'Nonzero terms':j,'Phase':fmt(phase%TAU)+' rad'},
     'k ≤ '+p.N+'   →   S = '+fmt(sum(phase),4)+'   ·   b₁ = '+fmt(terms[0],4)]
+}
+export function buildModes(dx,dp,k,chirp){
+  const components=[],sum=seq(481,i=>[11*i/480-5.5,0,0])
+  const step=12*dp/161,phase0=Math.atan(chirp)/2
+  for(let i=-80;i<=80;i++){
+    const dk=i*step,amp=exp(-.25*(dk/dp)**2),phase=phase0-.25*chirp*(dk/dp)**2
+    const show=i%6===0&&abs(i)<=36,row=[]
+    for(const sample of sum){
+      const x=sample[0],a=(k+dk)*x+phase,re=amp*cos(a),im=amp*sin(a)
+      if(show)row.push([x,re,im])
+      sample[1]+=re;sample[2]+=im
+    }
+    if(show)components.push(row)
+  }
+  const center=sum[240][1]
+  for(const v of sum){v[1]/=center;v[2]/=center}
+  return {components,sum}
 }
 function uncertainty(d,s,p,t){
   const {w,H,top,label,graph,dot,path,line,project,axes,mesh}=d
@@ -59,6 +84,19 @@ function uncertainty(d,s,p,t){
     }
     label('± '+fmt(width,3),left+ww*.5,y+H*.22+16,W)
   }
+  if(p.parts){
+    // Reconstruct the continuous state by midpoint integration over its
+    // complex Gaussian spectrum. Use a fixed ±6 Δp interval and 161 modes.
+    const bank=s.cache.bank??=buildModes(dx,dp,p.k,p.chirp)
+    const chart=graph([.065*w,top+.093*H,.86*w,.42*H],-5.5,5.5,-1.2,1.2)
+    const a=cos(t*1.7),b=sin(t*1.7)
+    for(const [j,component] of bank.components.entries()){
+      path(component.map(([x,re,im])=>chart.at(x,.45*(a*re+b*im))),j%2?A+'68':V+'7a',1)
+    }
+    path(bank.sum.map(([x,re,im])=>chart.at(x,a*re+b*im)),C,2.6)
+    label('161 waves  ·  13 components shown',w*.5,top+16,W,13)
+    label('Coherent sum  ·  Re ψ',w*.5,top+H*.566,C,13)
+  }else{
   const map=(x,y,z)=>project(x,y,z,min(w*.386,H*.61),w*.5,top+H*.321)
   axes(map,.64,['x','Re','Im'])
   const point=(x,f=1)=>{
@@ -70,6 +108,7 @@ function uncertainty(d,s,p,t){
   path(seq(720,j=>point((j/719-.5)*14)),C,2.5)
   for(let i=0;i<30;i++)dot(point((i/30-.5)*dx*4),1.7,C)
   label('Complex amplitude  ·  common phase rotation',w*.5,top+10,M,12)
+  }
   return [{'Δx':fmt(dx,3),'Δp':fmt(dp,3),'Product':fmt(dx*dp,3)+' ħ','Bound':'0.5 ħ'},fmt(dx)+' × '+fmt(dp,3)+' = '+fmt(dx*dp,3)+' ħ']
 }
 
@@ -137,15 +176,16 @@ function thermal(d,s,p,t){
   grad.addColorStop(0,'#fffaf1');grad.addColorStop(.66,color);grad.addColorStop(1,color+'84')
   circle([x,y],r,color,grad)
   // Artistic granulation, intensity is reported separately in physical units.
-  const rng=random(1856)
-  g.save();g.beginPath();g.arc(x,y,r,0,TAU);g.clip()
-  g.globalCompositeOperation='overlay'
-  for(let i=0;i<1750;i++){
-    const a=TAU*rng(),u=r*sqrt(rng()),rad=.4+2*rng()
-    g.globalAlpha=.19+.2*rng()
-    circle([x+u*cos(a),y+u*sin(a)],rad,color,i%2?'#000000':'#fffbe8',0)
+  if(!s.cache.grains){
+    const rng=random(1856),tex=surface(320,320)
+    for(let i=0;i<3200;i++){
+      const a=TAU*rng(),u=159*sqrt(rng()),rad=.4+2*rng()
+      tex.fillStyle=i%2?'#71260024':'#fffbe830'
+      tex.beginPath();tex.arc(160+u*cos(a),160+u*sin(a),rad,0,TAU);tex.fill()
+    }
+    s.cache.grains=tex.canvas
   }
-  g.restore()
+  g.drawImage(s.cache.grains,x-r,y-r,r*2,r*2)
   for(let i=0;i<84;i++){
     const a=i*2.39996,f=(i*.097+t*.23)%1,b=r*(1+f*.69)
     g.globalAlpha=.6*(1-f)
@@ -173,30 +213,30 @@ function thermal(d,s,p,t){
 }
 export const waves={
 1:{
- title:'The Hidden Music of Mathematics',question:'How many smooth waves does it take to make a sharp corner?',kind:'Fourier series',
- inputs:{wave:['Target',['Square','Triangle','Sawtooth']],N:['Highest harmonic',1,49,1,13],mode:['Spectrum',['Series','Sampled DFT']]},
- presets:{'Odd harmonics':{},'One circle':{N:1},'Gibbs limit':{N:49},'All frequencies':{wave:2,mode:1,N:28}},
+ title:'The Hidden Music of Mathematics',question:'How many smooth waves does it take to make a sharp corner?',kind:'Fourier series',change(s,k){if(k==='samples'){s.p.mode=1;document.querySelector('#imode').value=1}},
+ inputs:{wave:['Target',['Square','Triangle','Sawtooth']],N:['Highest harmonic',1,49,1,13],mode:['Spectrum',['Series','Sampled DFT']],samples:['DFT sample count',['16','32','64','128'],3]},
+ presets:{'Odd harmonics':{},'One circle':{N:1},'Gibbs limit':{N:49},'All frequencies':{wave:2,mode:1,N:28},'Sparse samples':{mode:1,samples:0,N:25}},
  eq:'[S]([t]) = Σ [bₖ] sin([k][t])<br>[Xₖ] = Σ [xⱼ] e<sup>−[i][k][tⱼ]</sup>',
  symbols:{
  S:'Partial sum|signal units|The cyan trace follows the vertical coordinate of the last arrow. The dashed trace is the ideal target.',
  'bₖ':'Sine coefficient|signal units|Signed vector length. The amber bars show magnitudes. A negative coefficient flips its arrow.',
  k:'Harmonic index|integer|Counts turns per base period. Higher indices draw finer features near an edge.',
  t:'Phase time|radians|Time scaled so the fundamental completes a turn in 2π. The waveform shows its recent history.',
- 'Xₖ':'Discrete transform|signal units|A complex sum over 128 samples. The one-sided spectrum displays 2|Xₖ|/128.',
+ 'Xₖ':'Discrete transform|signal units|A complex sum over N samples. The one-sided spectrum shows 2|Xₖ|/N below the Nyquist bin.',
  'xⱼ':'Sample value|signal units|The target at the jth midpoint. These inputs determine the sampled spectrum independently of the partial sum.',
  i:'Imaginary unit|dimensionless|Its square is −1. The exponential rotates each sample back by the test frequency. Matching phases reinforce.',
- 'tⱼ':'Sample phase|radians|2π(j + ½)/128. Sampling halfway between grid points avoids the jumps. This time shift changes DFT phase but preserves magnitude.'
+ 'tⱼ':'Sample phase|radians|2π(j + ½)/N. Sampling halfway between grid points avoids the jumps. This time shift changes DFT phase but preserves magnitude.'
  },
  notes:[
  'Follow the white tip. Its height draws the cyan curve. The first circle supplies the broad swing, then faster circles fill in detail. Each small trace shows one contribution, up to the first five nonzero terms.',
- 'For k = 1 through the selected cutoff, the square uses 4/(πk) for odd k only. The triangle uses 8 sin(kπ/2)/(πk)². The descending sawtooth uses 2/(πk). All have zero mean and unit peak.|A Fourier series describes a periodic function. The sampled transform directly sums a finite vector. Its bars use the target samples, so high harmonics can alias. The cutoff controls how many bins are visible.',
- 'Compare the square at cutoffs 5 and 49. The ripple narrows but the first overshoot approaches about 9% of the jump. This is the Gibbs phenomenon. Why does the triangle settle faster? Its amplitudes fall as 1/k².'
+ 'For k = 1 through the selected cutoff, the square uses 4/(πk) for odd k only. The triangle uses 8 sin(kπ/2)/(πk)². The descending sawtooth uses 2/(πk). All have zero mean and unit peak.|A Fourier series describes a periodic function. The sampled transform directly sums a finite vector. Its bars use the target samples, so high harmonics can alias. The cutoff controls how many bins are visible, up to half the sample count minus one. Amber points on the target show the midpoint samples. The cyan curve always uses the analytical series.',
+ 'Compare the square at cutoffs 5 and 49. The ripple narrows but the first overshoot approaches about 9% of the jump. This is the Gibbs phenomenon. Why does the triangle settle faster? Its amplitudes fall as 1/k².|Switch to Sparse samples. The rotating vectors can still include 25 harmonics. With only 16 samples, the highest unambiguous positive-frequency bin below Nyquist is 7. Compare the sampled bars at 16 and 128.'
  ],sources:[['MathWorld · Fourier series','https://mathworld.wolfram.com/FourierSeries.html'],['Stanford · The discrete Fourier transform','https://see.stanford.edu/materials/lsoftaee261/book-fall-07.pdf#page=263']],draw:fourier
 },
 2:{
  title:'Why Quantum Particles Are Uncertain',question:'Can you squeeze a wave into one place without broadening its momentum?',kind:'Gaussian state',camera:[-.35,.22,1],
- inputs:{dx:['Position spread',.25,2.5,.01,.68],dp:['Momentum spread',.2,4.48,.01,.74],chirp:['Chirp',0,2,.05,0],k:['Mean momentum',1,8,.1,5]},
- presets:{'Minimum spread':{},'Squeezed':{dx:.25},'Correlated':{chirp:2,dx:1.2}},
+ inputs:{parts:['Display',['Complex packet','Sum of waves']],dx:['Position spread',.25,2.5,.01,.68],dp:['Momentum spread',.2,4.48,.01,.74],chirp:['Chirp',0,2,.05,0],k:['Mean momentum',1,8,.1,5]},
+ presets:{'Minimum spread':{},'Squeezed':{dx:.25},'Correlated':{chirp:2,dx:1.2},'Superposition':{parts:1}},
  eq:'[Δx] [Δp] = [ħ] √(1 + [q]²) / 2<br>[Δx] [Δp] ≥ [ħ] / 2',
  symbols:{
  'Δx':'Position deviation|length|The two cyan dots mark one standard deviation either side of the mean. Bringing them together requires more wave numbers.',
@@ -206,7 +246,7 @@ export const waves={
  },
  notes:[
  'A single wavelength stretches everywhere. Many wavelengths can line up in one region and cancel elsewhere. Localization costs bandwidth even before anyone measures the state.',
- 'In scaled units ħ = 1. The amplitude is proportional to exp[−(1−iq)x²/(4Δx²) + ikx]. Its Fourier transform is another Gaussian. Taking squared magnitudes gives the two normalized densities shown with independent vertical scales. Momentum is centered on k, so its horizontal axis reads p − k.|The upper helix plots real and imaginary components against position. Only an overall phase rotates. These are snapshots of a prepared state, without free propagation.',
+ 'In scaled units ħ = 1. The amplitude is proportional to exp[−(1−iq)x²/(4Δx²) + ikx]. Its Fourier transform is another Gaussian. Taking squared magnitudes gives the two normalized densities shown with independent vertical scales. Momentum is centered on k, so its horizontal axis reads p − k.|The upper helix plots real and imaginary components against position. Only an overall phase rotates. These are snapshots of a prepared state, without free propagation.|Sum of waves numerically integrates 161 plane waves over ±6Δp. The thin curves are 13 representative components with a common display gain. The cyan real sum is normalized to unit peak magnitude. Increase Δp to see cancellation away from the center.',
  'Start with zero chirp. Halve Δx and predict the new Δp. Then raise q. The phase gradient k + qx/(2Δx²) correlates position with momentum, giving a product above the bound.'
  ],sources:[['MIT · Gaussian wave packets','https://web.mit.edu/6.728/www/Q1.pdf']],draw:uncertainty
 },
@@ -229,7 +269,7 @@ export const waves={
  'Each hit leaves one mark. After many arrivals the empty bands reveal destructive interference. With a randomized path phase those dark bands fill in.',
  'The displayed product applies to identical coherent slits in the paraxial far field. Incoherent means averaging over a uniform relative phase, so the cross term vanishes. In that case and for one slit, omit cos² after normalization.|The arc sketch exaggerates the openings and slows the fronts. It is a propagation analogy, separate from the calculated detector. Hits are rejection samples conditional on landing within ±30 mm. The screen stores up to 30,000 events.',
  'Double the spacing. In the small-angle limit the fringe period is λL/d. Compare with the first zero at λL/a. The Fresnel estimate uses (a+d)²/(λL), which should be much less than one. Here even the largest aperture stays below 0.071.'
- ],sources:[['Handbook of Optics · Interference and interferometers','https://fenix.ciencias.ulisboa.pt/downloadFile/844562369087948/Bass%20M%2C%20Handbook%20of%20Optics%20%283rd%20ed%29%2C%20Vol%20I%2C%20chapter%202%20%2B%203%2C%20Interference%20and%20Interferometers.pdf']],draw:slits
+ ],sources:[['Vibrations and Waves · Two-slit diffraction','https://sucourse.sabanciuniv.edu/plus/syllabusdownload.php?component=mod_folder&context=679659&filearea=content&filename=Vibrations_and_Waves.pdf&filepath=%2F&itemid=0&mimetype=application%2Fpdf#page=196'],['Handbook of Optics · Interference and interferometers','https://fenix.ciencias.ulisboa.pt/downloadFile/844562369087948/Bass%20M%2C%20Handbook%20of%20Optics%20%283rd%20ed%29%2C%20Vol%20I%2C%20chapter%202%20%2B%203%2C%20Interference%20and%20Interferometers.pdf']],draw:slits
 },
 4:{
  title:'Why Hot Objects Glow',question:'Why does hotter light shift from red toward blue?',kind:'Planck spectrum',

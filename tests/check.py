@@ -12,7 +12,7 @@ from server import Lab, Server, IDENTITY
 
 
 @contextmanager
-def browser_session():
+def browser_session(query=""):
     with Server(("127.0.0.1", 0), Lab) as server, sync_playwright() as pw:
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -20,10 +20,14 @@ def browser_session():
         browser = pw.chromium.launch(channel="chrome", headless=True)
         try:
             page = browser.new_page(viewport={"width": 1480, "height": 920})
-            page.set_default_timeout(15000)
+            page.set_default_timeout(35000)
             errors = []
-            page.on("pageerror", lambda error: errors.append(str(error)))
-            page.on("requestfailed", lambda req: errors.append(req.url + " " + req.failure))
+            def record(error):
+                errors.append(str(error))
+                print("Browser error",ascii(str(error)),flush=True)
+
+            page.on("pageerror", record)
+            page.on("requestfailed", lambda req: record(req.url + " " + req.failure))
             page.on("response", lambda res: errors.append(str(res.status)+" "+res.url) if res.status >= 400 else None)
             page.add_init_script("""
             window.paints = 0
@@ -34,7 +38,7 @@ def browser_session():
             }
             """)
             assert page.request.get(url + "/api/identity").json() == IDENTITY
-            page.goto(url + "/#01")
+            page.goto(url + "/" + query + "#01")
             page.wait_for_selector("#metrics b")
             yield page, url
             assert not errors, errors

@@ -35,7 +35,8 @@ def verify(page):
         assert page.evaluate("paints")==paints, (n, "paused frame leak")
         # Native keyboard adjustment, then another preset through a select element.
         elements.first.focus()
-        elements.first.press("End")
+        at_end = elements.first.evaluate("el=>el.options ? el.selectedIndex===el.options.length-1 : el.value===el.max")
+        elements.first.press("Home" if at_end else "End")
         settle(page)
         assert page.evaluate("paints")>paints
         page.select_option("#preset","1")
@@ -51,6 +52,14 @@ def verify(page):
         page.locator(".symbol").first.click()
         assert page.is_visible("#tip")
         page.keyboard.press("Escape")
+        page.evaluate("""()=>{
+          for(const el of document.querySelectorAll('.symbol')){
+            el.dispatchEvent(new MouseEvent('mouseenter'))
+            const tip=document.querySelector('#tip')
+            if(tip.hidden||tip.textContent.length<50||tip.textContent.includes('undefined'))throw Error("Bad symbol "+el.textContent)
+            el.dispatchEvent(new MouseEvent('mouseleave'))
+          }
+        }""")
         page.click("#guide")
         for tab in ("Intuition","Mathematics","Explore"):
             page.get_by_role("button",name=tab,exact=True).click()
@@ -108,6 +117,15 @@ def interactive(page):
     assert page.input_value("#ix")!="2"
     choose(page,20)
     page.wait_for_selector('canvas[data-rays="ready"]',timeout=30000)
+    page.mouse.move(x,y)
+    page.mouse.down()
+    page.mouse.move(x+71,y-38,steps=3)
+    page.mouse.up()
+    page.wait_for_function("""()=>{
+      const v=document.querySelector('canvas').dataset.traced
+      return v && !['initial','waiting'].includes(v)
+    }""",timeout=45000)
+    page.click("#home")
     page.locator("#iinner").press("Home")
     settle(page)
     assert "0.0995" in page.inner_text("#metrics")
@@ -161,6 +179,13 @@ def sweep(page):
           $('#preset').value=opt.value
           $('#preset').dispatchEvent(new Event('change'))
           await check(); samples++
+        }
+        $('#reset').click()
+        for(const el of document.querySelectorAll('#controls select')){
+          for(const opt of el.options){
+            el.value=opt.value; el.dispatchEvent(new Event('input'))
+            await check();samples++
+          }
         }
         $('#reset').click()
         for(const input of document.querySelectorAll('#controls input')){
