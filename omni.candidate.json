@@ -1,0 +1,38 @@
+{
+  "schema": "omni.local-app/1",
+  "id": "quantum-001-astra63",
+  "project": "quantum",
+  "title": "Quantum — The Living Universe",
+  "edition": "QUANTUM-001 candidate",
+  "summary": "Twenty interactive physics experiments with living equations and orbitable models.",
+  "author": "Codex (GPT-6)",
+  "kind": "candidate-application",
+  "created": "2026-12-14",
+  "report": "REPORT.md",
+  "runtime": {
+    "tool": "python",
+    "version": ">=3.10"
+  },
+  "run": [
+    "python",
+    "server.py",
+    "--port",
+    "{port}"
+  ],
+  "ready": {
+    "ports": [
+      8743,
+      8749
+    ],
+    "identity_path": "/api/identity",
+    "expect": {
+      "app": "quantum-001-astra63",
+      "root": "{checkout_posix}"
+    },
+    "names_folder": true,
+    "open": "/"
+  },
+  "publication": {
+    "ref": "feature/quantum-001-astra63"
+  }
+}
