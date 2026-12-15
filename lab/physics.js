@@ -75,3 +75,21 @@ export function tensor(a,b,angle){
 }
 export const bend=(mass,b)=>2*2.95325*mass/b // masses in solar units, b in km
 
+// Continue a unit outgoing plane wave backwards from x=a. Divide by the
+// incident amplitude's modulus. A constant overall phase is immaterial.
+export function scattering(E,U,a){
+  const k=sqrt(2*E),q=sqrt(2*abs(E-U)),T=transmission(E,U,a)
+  const pair=x=>q<1e-7?[1,x]:E>U?[cos(q*x),sin(q*x)/q]:[Math.cosh(q*x),Math.sinh(q*x)/q]
+  const [c0,s0]=pair(-a)
+  return (x,t)=>{
+    let re,im
+    if(x>a){re=cos(k*(x-a));im=sin(k*(x-a))}
+    else if(x>=0){const [c,s]=pair(x-a);re=c;im=k*s}
+    else{
+      re=c0*cos(k*x)+2*(U-E)*s0*sin(k*x)/k
+      im=k*s0*cos(k*x)+c0*sin(k*x)
+    }
+    return [sqrt(T)*(re*cos(E*t)+im*sin(E*t)),T*(re*re+im*im)]
+  }
+}
+
