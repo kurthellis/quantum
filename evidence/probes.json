@@ -1,0 +1,9 @@
+{
+  "Fourier 2": "k = 2 \u00b7 b\u2096 = 0 \u00b7 term = 0",
+  "Fourier 3": "k = 3 \u00b7 b\u2096 = 0.42441 \u00b7 term = -0.2256",
+  "Fourier 5": "k = 5 \u00b7 b\u2096 = 0.25465 \u00b7 term = -0.0288",
+  "Two paths": "y = 4.2 mm \u00b7 I / I\u2080 = 1.69e-12",
+  "Random phase": "y = 4.2 mm \u00b7 I / I\u2080 = 0.95351",
+  "Spectrum 5770": "603 nm \u00b7 B = 24290.4 \u00b7 RJ = 361277 W m\u207b\u00b2 sr\u207b\u00b9 nm\u207b\u00b9",
+  "Spectrum 12000": "603 nm \u00b7 B = 237004 \u00b7 RJ = 751356 W m\u207b\u00b2 sr\u207b\u00b9 nm\u207b\u00b9"
+}

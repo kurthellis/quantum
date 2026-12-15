@@ -1,11 +1,12 @@
 """Compare active and idle CPU time in the isolated Chrome test instance."""
 import json
+import sys
 from time import perf_counter
 from check import ROOT, browser_session
 from ui import choose, settle
 
 
-def sample(page, cdp, idle):
+def sample(page, cdp, idle, milliseconds=1800):
     # No other pages are open in this test browser. cpuTime is cumulative
     # process CPU seconds. Use only processes present at both endpoints.
     def counters():
@@ -16,7 +17,7 @@ def sample(page, cdp, idle):
     start = page.evaluate("paints")
     a = counters()
     t0 = perf_counter()
-    page.wait_for_timeout(1800)
+    page.wait_for_timeout(milliseconds)
     b = counters()
     dt = perf_counter() - t0
     frames = page.evaluate("paints") - start
@@ -38,29 +39,61 @@ def hidden(page, value):
     settle(page)
 
 
-with browser_session() as (page, url):
-    cdp = page.context.browser.new_browser_cdp_session()
-    results = {"chrome": page.context.browser.version, "scenes": {}}
-    page.click("#full")
-    page.wait_for_function("!!document.fullscreenElement")
-    page.click("#full")
-    page.wait_for_function("!document.fullscreenElement")
-    results["fullscreen_toggle"] = True
-    for n in [9, 20]:
-        choose(page, n)
-        if n == 20:
-            page.wait_for_selector('canvas[data-rays="ready"]')
-        scene = {"active": sample(page, cdp, False)}
+def long_check():
+    # Compare the application against a blank page in the same browser.
+    # Let startup processes settle before measuring the application.
+    with browser_session() as (page, url):
+        cdp = page.context.browser.new_browser_cdp_session()
+        results = {"chrome": page.context.browser.version}
+        page.goto("about:blank")
+        results["blank"] = sample(page, cdp, True, 12000)
+        page.goto(url + "/")
+        page.wait_for_selector("#metrics b")
+        assert page.url.endswith("#09")
         page.click("#play")
-        scene["paused"] = sample(page, cdp, True)
+        results["paused_cloud"] = sample(page, cdp, True, 12000)
         page.click("#play")
         hidden(page, True)
-        scene["simulated_hidden"] = sample(page, cdp, True)
+        results["simulated_hidden_cloud"] = sample(page, cdp, True, 12000)
         hidden(page, False)
         previous = page.evaluate("paints")
         page.wait_for_function("last => paints > last", arg=previous)
-        print(n, scene, flush=True)
-        results["scenes"][str(n)] = scene
-    cdp.detach()
+        cdp.detach()
+    print(results, flush=True)
+    (ROOT / "evidence/rest.json").write_text(json.dumps(results, indent=2) + "\n")
 
-(ROOT / "evidence/idle.json").write_text(json.dumps(results, indent=2) + "\n")
+
+def short_check():
+    with browser_session() as (page, url):
+        cdp = page.context.browser.new_browser_cdp_session()
+        results = {"chrome": page.context.browser.version, "scenes": {}}
+        page.click("#full")
+        page.wait_for_function("!!document.fullscreenElement")
+        page.click("#full")
+        page.wait_for_function("!document.fullscreenElement")
+        results["fullscreen_toggle"] = True
+        for n in [9, 20]:
+            choose(page, n)
+            if n == 20:
+                page.wait_for_selector('canvas[data-rays="ready"]')
+            scene = {"active": sample(page, cdp, False)}
+            page.click("#play")
+            scene["paused"] = sample(page, cdp, True)
+            page.click("#play")
+            hidden(page, True)
+            scene["simulated_hidden"] = sample(page, cdp, True)
+            hidden(page, False)
+            previous = page.evaluate("paints")
+            page.wait_for_function("last => paints > last", arg=previous)
+            print(n, scene, flush=True)
+            results["scenes"][str(n)] = scene
+        cdp.detach()
+
+    (ROOT / "evidence/idle.json").write_text(json.dumps(results, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    if "--long" in sys.argv:
+        long_check()
+    else:
+        short_check()

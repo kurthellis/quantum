@@ -1,0 +1,152 @@
+{
+  "chrome": "158.0.8127.108",
+  "exhibits": {
+    "1": {
+      "title": "The Hidden Music of Mathematics",
+      "inputs": 4,
+      "symbols": 12,
+      "default": "Sum\n0.965\nFundamental\n1.2732\nNonzero terms\n7\nPhase\n0.96 rad"
+    },
+    "2": {
+      "title": "Why Quantum Particles Are Uncertain",
+      "inputs": 5,
+      "symbols": 7,
+      "default": "\u0394x\n0.68\n\u0394p\n0.735\nProduct\n0.5 \u0127\nBound\n0.5 \u0127"
+    },
+    "3": {
+      "title": "The Double-Slit Mystery",
+      "inputs": 5,
+      "symbols": 10,
+      "default": "Fringe spacing\n8.4 mm\nFirst envelope zero\n35 mm\nEvents\n290\nFresnel number\n0.0137"
+    },
+    "4": {
+      "title": "Why Hot Objects Glow",
+      "inputs": 2,
+      "symbols": 12,
+      "default": "Spectral peak\n502.2 nm\nRadiance (W/m\u00b2 sr)\n2.00e+7\nTemperature\n5770 K\nRelative to Sun\n0.999\u00d7"
+    },
+    "5": {
+      "title": "Light Comes in Quanta",
+      "inputs": 3,
+      "symbols": 9,
+      "default": "Photon energy\n3.577 eV\nK\u2098\u2090\u2093\n1.177 eV\nThreshold\n580.3 THz\nEmission\nAllowed"
+    },
+    "6": {
+      "title": "Energy Without Rest Mass",
+      "inputs": 4,
+      "symbols": 17,
+      "default": "Massive E\n2.341 eV\nPhoton E\n2.339 eV\nMassive p\n1.709 eV/c\n\u03b3 / K (eV)\n1.463 / 0.741"
+    },
+    "7": {
+      "title": "Why the Universe Needs Imaginary Numbers",
+      "inputs": 4,
+      "symbols": 10,
+      "default": "Re \u03c8 at center\n0.718\nIm \u03c8 at center\n0.31\nQuantum \u03c3\n0.652\n\u222b |\u03c8|\u00b2 dx\n1 (analytic)"
+    },
+    "8": {
+      "title": "The Quantum Barrier",
+      "inputs": 5,
+      "symbols": 9,
+      "default": "Box energy\n1.234\nTransmission\n0.26258\nReflection\n0.73742\nR + T\n1"
+    },
+    "9": {
+      "title": "The Secret Shapes of Electrons",
+      "inputs": 6,
+      "symbols": 15,
+      "default": "Radial nodes\n0\nAngular nodes\n2\nPeak radius\n9 a\u2080\nState\n3d \u00b7 x\u00b2\u2212y\u00b2"
+    },
+    "10": {
+      "title": "The Strange World of Quantum Spin",
+      "inputs": 5,
+      "symbols": 12,
+      "default": "P(\u2191)\n75%\nTrials\n0\nOverlap Re\n-1\nP(\u2193)\n25%"
+    },
+    "11": {
+      "title": "Why We Cannot Walk Through Walls",
+      "inputs": 3,
+      "symbols": 7,
+      "default": "Orbital A\n1\nOrbital B\n2\nNorm squared\n1\nOccupancy\nAllowed"
+    },
+    "12": {
+      "title": "The Impossible Clock",
+      "inputs": 2,
+      "symbols": 9,
+      "default": "Coordinate t\n0.2 s\nProper \u03c4\n0.14 s\nLab tick\n2.88 s\nRest tick\n2 s"
+    },
+    "13": {
+      "title": "Space and Time Disagree",
+      "inputs": 4,
+      "symbols": 16,
+      "default": "Lab interval\n5\nBoosted interval\n5\nx\u2032\n0.419 ls\nct\u2032\n2.275 ls"
+    },
+    "14": {
+      "title": "The Twin Paradox",
+      "inputs": 2,
+      "symbols": 6,
+      "default": "Home at reunion\n10 yr\nTraveler\n6 yr\nFrame jump\n6.4 yr\nAge gap\n4 yr"
+    },
+    "15": {
+      "title": "Why Nothing Massive Reaches Light Speed",
+      "inputs": 2,
+      "symbols": 11,
+      "default": "Result\n0.93985 c\nFrame\n0.72 c\nEnergy / mc\u00b2\n2.927\nClassical\n1.4 c"
+    },
+    "16": {
+      "title": "How Motion Creates Magnetism",
+      "inputs": 6,
+      "symbols": 9,
+      "default": "|E|\n0.6118\n|cB|\n0.4659\nRelative \u03b2\n0.8\nE\u00b2 \u2212 c\u00b2B\u00b2\n0.1572"
+    },
+    "17": {
+      "title": "When Gravity Becomes Geometry",
+      "inputs": 4,
+      "symbols": 9,
+      "default": "Radial ratio\n1.003\nTransverse\n0.999\nCenter radius\n5.991 m\nTidal scale\n0.1302 s\u207b\u00b2"
+    },
+    "18": {
+      "title": "What on Earth Is a Tensor?",
+      "inputs": 5,
+      "symbols": 12,
+      "default": "\u03bb\u2081\n1.7\n\u03bb\u2082\n0.8\n\u03bb\u2083\n1.15\nv\u1d40Tv\n0.9374"
+    },
+    "19": {
+      "title": "Gravity Bends Light",
+      "inputs": 5,
+      "symbols": 9,
+      "default": "Image +\n3.49 kpc\nEinstein radius\n3.201 kpc\nImage \u2212\n-2.937 kpc\nTest bend\n2.04\u2033"
+    },
+    "20": {
+      "title": "The Edge of Time",
+      "inputs": 5,
+      "symbols": 11,
+      "default": "A / infinity\n0.3906\nHorizon\n35.44 km\nB / infinity\n0.8847\nRedshift A \u2192 \u221e\n1.5604"
+    }
+  },
+  "DOM_after_160_and_320_switches": [
+    {
+      "documents": 1,
+      "nodes": 636,
+      "jsEventListeners": 116
+    },
+    {
+      "documents": 1,
+      "nodes": 636,
+      "jsEventListeners": 116
+    }
+  ],
+  "preset_endpoint_samples": 328,
+  "headless_paints_per_second": {
+    "1": 45.6,
+    "4": 59.9,
+    "7": 26.2,
+    "9": 17.6,
+    "11": 26.2,
+    "12": 59.2,
+    "16": 44.3,
+    "17": 33.4,
+    "19": 59.9,
+    "20": 59.8
+  },
+  "consecutive_successful_reloads": 12,
+  "mobile_width": 390
+}

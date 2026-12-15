@@ -1,0 +1,36 @@
+{
+  "chrome": "158.0.8127.108",
+  "blank": {
+    "seconds": 12.029,
+    "paints": 0,
+    "cpu_seconds_per_second": {
+      "GPU": 0.0013,
+      "browser": 0.1459,
+      "network.mojom.NetworkService": 0.0019,
+      "renderer": 0.0011,
+      "storage.mojom.StorageService": 0.0
+    }
+  },
+  "paused_cloud": {
+    "seconds": 12.029,
+    "paints": 0,
+    "cpu_seconds_per_second": {
+      "GPU": 0.0007,
+      "browser": 0.0158,
+      "network.mojom.NetworkService": 0.0,
+      "renderer": 0.0039,
+      "storage.mojom.StorageService": 0.0
+    }
+  },
+  "simulated_hidden_cloud": {
+    "seconds": 12.043,
+    "paints": 0,
+    "cpu_seconds_per_second": {
+      "GPU": 0.0003,
+      "browser": 0.0027,
+      "network.mojom.NetworkService": 0.0001,
+      "renderer": 0.0078,
+      "storage.mojom.StorageService": 0.0
+    }
+  }
+}
