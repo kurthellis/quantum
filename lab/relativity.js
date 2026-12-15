@@ -12,7 +12,7 @@ function lightClock(d,s,p,t){
   // Equal pixel lengths for light-seconds along both lab axes.
   const span=w*.771,unit=min(H*.294/p.height,span/(2.35*g*p.height))
   const left=w*.112,base=top+H*.808,h=p.height*unit
-  const timeX=q=>left+q*v*unit, cycle=max(2,Math.floor(span/(unit*max(.001,v)*period*g)))*period*g
+  const timeX=q=>v===0?X:left+q*v*unit, cycle=max(1,Math.floor(span/(unit*max(.001,v)*period*g)))*period*g
   const now=t%cycle, x=timeX(now)
   const height=q=>base-h*(1-abs((q/g%period)/p.height-1))
   if(s.grid){
@@ -20,7 +20,7 @@ function lightClock(d,s,p,t){
     for(let i=0;i<=4;i++)line([left,base-h*i/4],[left+span,base-h*i/4],L+'80')
   }
   const leg=p.height*g
-  for(let j=0;j*leg<now&&j<1000;j++){
+  for(let j=max(0,Math.floor(now/leg)-100);j*leg<now;j++){
     const start=j*leg,end=min(now,(j+1)*leg)
     line([timeX(start),height(start)],[timeX(end),height(end)],A+'c0',2.3)
   }
@@ -36,7 +36,8 @@ function lightClock(d,s,p,t){
   dot([x,height(now)],5.5,A)
   label('h = '+p.height+' light-s',w*.12,base-h-29,C,13,'left')
   label('One way  ·  '+fmt(leg,3)+' s',w*.88,base-h-29,A,13,'right')
-  label('Stationary frame   /   horizontal distance in light-seconds',X,top+H*.941,M,13)
+  label(w<600?'Lab frame  ·  light-seconds':'Lab frame  ·  distance in light-seconds',X,top+H*.961,M,13)
+  for(let i=0;i<=5;i++)label(fmt(span*i/(5*unit),1),left+i*span/5,base+26,M,11)
   return [{'Coordinate t':fmt(t)+' s','Proper τ':fmt(local)+' s','Lab tick':fmt(period*g)+' s','Rest tick':fmt(period)+' s'},
     'γ = 1 / √(1 − '+fmt(v)+'²) = '+fmt(g,4)]
 }
@@ -143,8 +144,9 @@ function fields(d,s,p,t){
   const {w,H,top,project,axes,label,arrow,line,dot,glow}=d
   const v=combine(p.v,-p.observer),b=p.angle*PI/180
   const position=[p.x,p.r*cos(b),p.r*sin(b)]
-  const map=(...v)=>project(...scale(v,.363))
+  const map=(...v)=>project(...scale(v,.286))
   axes(map,2.36)
+  const batches={[C]:[],[A]:[]}
   const drawAt=(point,probe=false)=>{
     const [E,B]=field(...point,v),a=map(...point)
     if(probe){line(map(0,0,0),a,W,1,false,[4,4]);dot(a,3,W)}
@@ -153,7 +155,12 @@ function fields(d,s,p,t){
       const mag=hypot(...vec)
       if(mag<1e-7)continue
       const end=map(...add(point,scale(vec,(probe?1.22:.53)/(mag+.48))))
-      arrow(a,end,probe?k:k+'aa',probe?3:1.15,probe?9:4)
+      if(probe)arrow(a,end,k,3,9)
+      else{
+        const dx=end[0]-a[0],dy=end[1]-a[1],f=min(.37,4/max(.01,hypot(dx,dy)))
+        const wing=t=>[end[0]-f*(dx+t*dy),end[1]-f*(dy-t*dx)]
+        batches[k].push([a,end],[wing(-.45),end],[end,wing(.45)])
+      }
       if(probe)label(k===C?'E':'cB',end[0],end[1]-12,k,14)
     }
   }
@@ -161,6 +168,7 @@ function fields(d,s,p,t){
     const a=k*TAU/12
     drawAt([.58*i,.59*j*cos(a),.59*j*sin(a)])
   }
+  for(const k of [C,A])d.strokes(batches[k],k+'b5',1.2)
   const center=map(0,0,0)
   glow(center,48,P,.61);dot(center,8,P)
   const [E,B]=field(...position,v)
@@ -177,7 +185,7 @@ const speedHelp='Vacuum light speed|m/s|Converts time to distance. In light-seco
 export const relativity={
 12:{
  title:'The Impossible Clock',question:'If the light always moves at c, how long does the diagonal take?',kind:'Light clock',
- inputs:{v:['Clock velocity',0,.98,.01,.72,' c'],height:['Mirror separation',.25,2,.05,1,' ls']},
+ inputs:{v:['Clock velocity',0,.98,.001,.72,' c'],height:['Mirror separation',.25,2,.05,1,' ls']},
  presets:{'In motion':{},'Side by side':{v:0},'Double the time':{v:.866},'Near light speed':{v:.97}},
  eq:'[γ] = 1 / √(1 − [v]²/[c]²)<br>[Δt] = [γ][Δτ] = 2[γ][h] / [c]',
  symbols:{

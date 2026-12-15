@@ -19,13 +19,15 @@ with browser_session() as (page, url):
             page.click("#next")
         settle(page)
         assert page.url.endswith(f"#{n:02}")
+        if n==20:
+            page.wait_for_selector('canvas[data-rays="ready"]',timeout=30000)
         if n in (12,14,17):
             page.select_option("#speed","4")
             page.wait_for_timeout({12:650,14:1580,17:1140}[n])
             page.select_option("#speed","1")
         if n==10:
             page.click("#controls button")
-        if "Pause" in page.get_attribute("#play","title"):
+        if page.is_visible("#play") and "Pause" in page.get_attribute("#play","title"):
             page.click("#play")
         settle(page)
         assert page.inner_text("#metrics")

@@ -60,7 +60,7 @@ function uncertainty(d,s,p,t){
     label('± '+fmt(width,3),left+ww*.5,y+H*.22+16,W)
   }
   const map=(x,y,z)=>project(x,y,z,min(w*.386,H*.61),w*.5,top+H*.321)
-  axes(map,1,['x','Re','Im'])
+  axes(map,.64,['x','Re','Im'])
   const point=(x,f=1)=>{
     const phase=p.k*x+p.chirp*x*x/(4*dx*dx)-t*1.7
     const radius=.308*exp(-x*x/(4*dx*dx))*f
@@ -136,6 +136,16 @@ function thermal(d,s,p,t){
   const grad=g.createRadialGradient(x-r*.21,y-r*.22,0,x,y,r)
   grad.addColorStop(0,'#fffaf1');grad.addColorStop(.66,color);grad.addColorStop(1,color+'84')
   circle([x,y],r,color,grad)
+  // Artistic granulation, intensity is reported separately in physical units.
+  const rng=random(1856)
+  g.save();g.beginPath();g.arc(x,y,r,0,TAU);g.clip()
+  g.globalCompositeOperation='overlay'
+  for(let i=0;i<1750;i++){
+    const a=TAU*rng(),u=r*sqrt(rng()),rad=.4+2*rng()
+    g.globalAlpha=.19+.2*rng()
+    circle([x+u*cos(a),y+u*sin(a)],rad,color,i%2?'#000000':'#fffbe8',0)
+  }
+  g.restore()
   for(let i=0;i<84;i++){
     const a=i*2.39996,f=(i*.097+t*.23)%1,b=r*(1+f*.69)
     g.globalAlpha=.6*(1-f)
@@ -165,7 +175,7 @@ export const waves={
 1:{
  title:'The Hidden Music of Mathematics',question:'How many smooth waves does it take to make a sharp corner?',kind:'Fourier series',
  inputs:{wave:['Target',['Square','Triangle','Sawtooth']],N:['Highest harmonic',1,49,1,13],mode:['Spectrum',['Series','Sampled DFT']]},
- presets:{'Odd harmonics':{},'One circle':{N:1},'Gibbs zoom':{N:49},'All frequencies':{wave:2,mode:1,N:28}},
+ presets:{'Odd harmonics':{},'One circle':{N:1},'Gibbs limit':{N:49},'All frequencies':{wave:2,mode:1,N:28}},
  eq:'[S]([t]) = Σ [bₖ] sin([k][t])<br>[Xₖ] = Σ [xⱼ] e<sup>−[i][k][tⱼ]</sup>',
  symbols:{
  S:'Partial sum|signal units|The cyan trace follows the vertical coordinate of the last arrow. The dashed trace is the ideal target.',

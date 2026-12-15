@@ -44,7 +44,7 @@ function massShell(d,s,p,t){
   const {w,H,top,X,Y,label,line,dot,mesh,project,arrow,graph}=d
   const {g,E,rest,K,light,p:q}=energy(p.mass,p.speed,p.nm),lim=max(3,E,light)*1.08
   const angle=p.azimuth*PI/180
-  const map=(q,u,a)=>project(q*cos(a)/lim,u/lim,q*sin(a)/lim,min(w*.38,H*.48),X,top+H*.56)
+  const map=(q,u,a)=>project(q*cos(a)/lim,u/lim,q*sin(a)/lim,min(w*.38,H*.395),X,top+H*.593)
   const origin=map(0,0,0)
   if(s.grid){
     for(let i=0;i<12;i++)line(origin,map(lim,0,i*PI/6),L)
@@ -56,7 +56,7 @@ function massShell(d,s,p,t){
   for(const [r,y,a,k] of [[light,light,angle+PI,A],[q,E,angle,C]]){
     const tip=map(r,y,a),foot=map(r,0,a)
     arrow(origin,foot,k,2);line(foot,tip,k,1.5,false,[4,5]);dot(tip,5,k)
-    label(k===A?'γ photon':'massive',tip[0],tip[1]-17,k,13)
+    label(k===A?'photon':'massive',tip[0],tip[1]-17,k,13)
   }
   const chart=graph([w*.08,top+H*.735,w*.35,H*.195],0,lim,0,max(lim,hypot(lim,p.mass)))
   chart.plot(x=>x,A);chart.plot(x=>hypot(x,p.mass),C)
@@ -72,7 +72,7 @@ function complex(d,s,p,t){
   const time=(p.time+t*.58)%10,fn=x=>packet(x,p.width,p.k,time)
   const width=fn(0).width,center=p.k*time,span=max(8,3.7*width),norm=sqrt(gaussian(0,p.width))
   const map=(x,re,im)=>project(x,re,im,min(.409*w,.622*H),X,top+H*.33)
-  axes(map,1,['x','Re','Im'])
+  axes(map,.65,['x','Re','Im'])
   const points=seq(721,i=>{
     const a=i/360-1,x=center+a*span,{re,im,phase}=fn(x)
     return {base:map(a,0,0),pt:map(a,.36*re/norm,.36*im/norm),hue:'hsl('+phase*180/PI+' 92% 68%)'}
@@ -103,7 +103,7 @@ function barrier(d,s,p,t){
   const T=transmission(p.E,p.U,p.a),r=1-T
   const scatter=scattering(p.E,p.U,p.a)
   const left=w*.082,ww=w*.83
-  const levels=graph([left,top+H*.08,ww,H*.29],0,p.L,0,44)
+  const levels=graph([left,top+H*.08,ww,H*.29],0,p.L,-4,40)
   for(let n=1;n<=6;n++){
     const en=n*n
     line(levels.at(0,en),levels.at(p.L,en),n===p.n?C:L)
@@ -173,14 +173,16 @@ function pauli(d,s,p,t){
     line(map(i/12,0,0),map(i/12,1,0),L)
     line(map(0,i/12,0),map(1,i/12,0),L)
   }
+  const batches={[C]:[],[A]:[],[L]:[]}
   for(let j=0;j<=78;j++){
     const y=j/78
     for(let i=0;i<78;i++){
       const x=i/78,z=fn(x,y),v=fn(x+1/78,y)
       const k=z>0?C:A
-      line(map(x,y,z),map(x+1/78,y,v),k+(abs(z)<.05?'29':'9a'),1.25)
+      batches[abs(z)<.05?L:k].push([map(x,y,z),map(x+1/78,y,v)])
     }
   }
+  for(const k of [L,C,A])d.strokes(batches[k],k+'a0',1.25)
   line(map(0,0,0),map(1,1,0),P,1.5,false,[4,5])
   for(const [x,y,txt] of [[1,0,'x₁'],[0,1,'x₂']]){
     const q=map(x,y,0);label(txt,q[0],q[1]+14,W,16)
@@ -220,10 +222,10 @@ export const quantum={
  title:'Energy Without Rest Mass',question:'How can light carry momentum if its rest mass is zero?',camera:[.22,.31,1],orbit:.055,kind:'Energy surface',
  inputs:{mass:['Rest mass',.1,3,.05,1.6,' eV/c²'],speed:['Speed',0,.99,.01,.73,' c'],nm:['Photon wavelength',240,1200,5,530,' nm'],azimuth:['Momentum direction',0,360,1,25,'°']},
  presets:{'Two shells':{},'At rest':{speed:0},'Almost light':{speed:.99,mass:.55}},
- eq:'[E]² = ([p][c])² + ([m][c]²)²<br>[E] = [γ][m][c]²   ·   [K] = [E] − [m][c]²<br>[Eᵧ] = [h][c] / [λ]',
+ eq:'[E]² = ([p][c])² + ([m][c]²)²<br>[E] = [γ][m][c]²   ·   [K] = [E] − [m][c]²<br>[Eγ] = [h][c] / [λ]',
  symbols:{
  E:'Total energy|eV|The height on the massive surface. At zero momentum it starts at the rest energy.',
- 'Eᵧ':'Photon energy|eV|Height on the amber cone. The subscript denotes a photon. Its energy equals pc.',
+ 'Eγ':'Photon energy|eV|Height on the amber cone. The subscript denotes a photon. Its energy equals pc.',
  p:'Momentum magnitude|eV/c|The horizontal vector length in units scaled by c. Its direction can rotate independently.',
  m:'Rest mass|eV/c²|Sets the gap between the massive surface and the origin. Photons lie on the zero-mass cone.',
  'γ':'Lorentz factor|dimensionless|1/√(1−v²/c²) multiplies rest energy for massive particles only. Watch the height climb near c.',

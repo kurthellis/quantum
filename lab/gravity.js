@@ -85,7 +85,7 @@ function tensors(d,s,p,t){
 function sky(p){
   const {R,M:mass,u,plus,minus}=lens(p)
   const size=560,ctx=surface(size,size),img=ctx.createImageData(size,size)
-  const rng=random(814),extent=max(2.3*R,abs(plus)*1.2,abs(minus)*1.2)
+  const rng=random(814),extent=max(1.63*R,abs(plus)*1.2,abs(minus)*1.2)
   for(let j=0;j<size;j++)for(let i=0;i<size;i++){
     const x=(2*i/size-1)*extent,y=(2*j/size-1)*extent,b=hypot(x,y)
     if(b<1000*2.95325*mass/kpc)continue
@@ -107,7 +107,7 @@ function lensing(d,s,p,t){
   const {w,H,top,X,Y,g,label,project,glow,path,line,dot,circle,mesh}=d
   const {R,plus,minus,M:mass,Ds,u}=lens(p),angle=bend(mass,p.b*kpc)
   const layer=s.cache.sky??=sky(p)
-  const only=p.mode===1, cx=only?X:w*.73,cy=only?Y:top+H*.456,r=min(w*(only?.41:.218),H*.416)
+  const only=p.mode===1, cx=only?X:w*.73,cy=only?Y:top+H*.456,r=min(w*(only?.41:.218),H*.421)*(only?s.camera.zoom:1)
   if(!only){
     const extent=max(abs(plus),abs(minus),R*1.6,abs(p.source),p.b)
     const map=(z,x,y=0)=>project((z/700-1)*.945,x/extent*.61,y/extent*.61,min(w*.236,H*.4),w*.267,top+H*.48)
@@ -118,7 +118,10 @@ function lensing(d,s,p,t){
     }
     glow(center,40,A,.8);dot(center,5,A)
     for(const [x,k] of [[plus,C],[minus,V],[p.b,P]]){
-      const end=x===p.b&&k===P?map(Ds,(x-R*R/x)*Ds/p.D):source,mid=map(p.D,x)
+      const test=k===P
+      const target=(x-R*R/x)*Ds/p.D
+      const length=test&&abs(target)>extent?clamp((Math.sign(target)*extent-x)/(target-x)):1
+      const end=test?map(p.D+(Ds-p.D)*length,x+(target-x)*length):source,mid=map(p.D,x)
       path([observer,mid,end],k,1.9,false,k===P?[5,5]:[])
       const q=(t*.32)%1,at=q<p.D/Ds?map(q*Ds,x*q*Ds/p.D):add(mid,scale(add(end,scale(mid,-1)),(q*Ds-p.D)/(Ds-p.D)))
       dot(at,2.8,k)
@@ -138,7 +141,7 @@ function lensing(d,s,p,t){
     circle([cx+u*unit,cy],4,M)
   }
   label('Observer sky  ·  θᴱ = '+fmt(R/p.D*206.265,3)+'″',cx,top+H*.916,A,14)
-  return [{'Outer +':fmt(plus,3)+' kpc','Einstein radius':fmt(R,3)+' kpc','Image −':fmt(minus,3)+' kpc','Test bend':fmt(angle*206265,3)+'″'},
+  return [{'Image +':fmt(plus,3)+' kpc','Einstein radius':fmt(R,3)+' kpc','Image −':fmt(minus,3)+' kpc','Test bend':fmt(angle*206265,3)+'″'},
     'α = 4GM / bc² = '+fmt(angle,6)+' rad']
 }
 export const gravity={
@@ -164,7 +167,7 @@ export const gravity={
 },
 18:{
  title:'What on Earth Is a Tensor?',question:'Can every entry change while the physical relationship stays put?',kind:'Basis rotation',camera:[-.57,.25,1],orbit:.038,
- inputs:{deg:['Basis rotation',0,360,1,31,'°'],vec:['Vector direction',0,360,1,67,'°'],a:['Eigenvalue 1',.25,1.85,.05,1.72],b:['Eigenvalue 2',.25,1.85,.05,.79],c:['Eigenvalue 3',.25,1.85,.05,1.15]},
+ inputs:{deg:['Basis rotation',0,360,1,31,'°'],vec:['Vector direction',0,360,1,67,'°'],a:['Eigenvalue 1',.25,1.85,.05,1.7],b:['Eigenvalue 2',.25,1.85,.05,.8],c:['Eigenvalue 3',.25,1.85,.05,1.15]},
  presets:{'Principal stretch':{},'Isotropic':{a:1,b:1,c:1},'Diagonal':{deg:0},'Quarter turn':{deg:90}},
  eq:'[T′] = [Q]ᵀ [T] [Q]<br>[T] [eᵢ] = [λᵢ] [eᵢ]<br>[ds²] = [v]ᵀ [T] [v]',
  symbols:{

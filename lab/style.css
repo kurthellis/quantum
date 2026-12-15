@@ -80,3 +80,16 @@ a{color:var(--blue)}
 @media(max-height:820px){aside section,details{padding:14px 0}#controls>label,#controls>.row{margin-top:12px}#intro{top:3%}h1{font-size:29px;margin:6px 0}#question{font-size:14px}}
 @media(max-width:820px){header{height:56px}.brand{font-size:0;gap:0}.brand svg{width:33px}#guide{font-size:0;gap:0;margin:0}#wide{display:none}nav{left:46%;gap:0}#browse{padding:8px;font-size:12px;gap:5px}main{display:block;height:auto}#stage{height:75dvh;min-height:490px}aside{border-left:none;border-top:1px solid var(--line);padding:6px 22px 20px}#intro{top:15px}h1{font-size:clamp(22px,5.3vw,30px)}#question{font-size:13px}.eyebrow{font-size:10px;letter-spacing:1px}.camera{right:6px;bottom:76px;gap:0}.camera button{padding:4px}footer{bottom:10px}.tiles{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}}
 
+@media(max-width:820px) {
+  #stage:has(.camera:not([hidden])) #transport{left:8px;transform:none}
+  .camera{flex-direction:row;bottom:11px;right:10px;height:44px}
+  .camera button{padding:6px}
+  #transport{gap:0}
+  #transport button,#transport select{padding-inline:8px}
+}
+@media(max-width:360px){
+  #guide{display:none}
+  .camera button{padding:4px}
+  #grid{font-size:0;gap:0}
+}
+

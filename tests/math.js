@@ -124,5 +124,9 @@ async () => {
   check('20 far field',lapse(1e8),1,1e-8)
   check('20 rain crosses r=1',rain(4,14/3),1)
   check('20 Schwarzschild dt/dtau',(distant(4,rain(4,2+h))-distant(4,rain(4,2-h)))/(2*h),1/lapse(rain(4,2))**2,1e-8)
+  const {trace,critical}=await import('/rays.js')
+  if(trace(critical-.001).end!=='horizon'||trace(critical+.001).end!=='escape')throw Error('Wrong null capture boundary')
+  check('20 distant ray weak-field ratio',trace(10000).bend/(2/10000),1,.001)
+  check('20 near-critical RK step halving',trace(2.62).bend,trace(2.62,null,0,PI/512).bend,1e-5)
   return results
 }

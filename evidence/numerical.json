@@ -293,5 +293,15 @@
     "actual": 1.5197457281690419,
     "expected": 1.5197457279831812,
     "tolerance": 1e-08
+  },
+  "20 distant ray weak-field ratio": {
+    "actual": 1.0001741461351799,
+    "expected": 1,
+    "tolerance": 0.001
+  },
+  "20 near-critical RK step halving": {
+    "actual": 4.39599386718424,
+    "expected": 4.395993843494153,
+    "tolerance": 1e-05
   }
 }

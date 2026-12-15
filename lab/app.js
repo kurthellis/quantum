@@ -20,29 +20,38 @@ function tick(now){
   frame=null
   if(document.hidden||book.open||lib.open){last=0;return}
   const dt=last?Math.min(.06,(now-last)/1000):0
-  if(dirty||state.running&&dt>=(n===9?.031:.015)){
+  const staticCamera=e.orbit&&(!state.auto||(n===9&&state.p.mode>=3))
+  const animate=state.running&&!e.still&&!staticCamera&&!(n===19&&state.p.mode===1)
+  if(dirty||animate&&dt>=(n===9?.031:.015)){
     last=now
     state.dt=state.running?dt*Number($('#speed').value):0
     state.t+=state.dt
     if(e.orbit&&state.auto&&state.running)state.camera.yaw+=state.dt*e.orbit
     const d=brush(canvas,state)
+    d.g.save();d.g.beginPath();d.g.rect(0,d.top-8,d.w,d.H+16);d.g.clip()
     state.view=d
     const [metrics,result]=e.draw(d,state,state.p,state.t)
+    d.g.restore()
+    if(dirty||!state.refresh||now-state.refresh>=90){
+    state.refresh=now
     const html=Object.entries(metrics).map(([name,val],i)=>'<div>'+name+'<b style="color:'+palette[i]+'">'+val+'</b></div>').join('')
     if(state.metrics!==html){$('#metrics').innerHTML=html;state.metrics=html}
     if($('#values').textContent!==result)$('#values').textContent=result
+    }
     dirty=false
   }
-  if(state.running)frame=requestAnimationFrame(tick)
+  if(animate)frame=requestAnimationFrame(tick)
 }
 function camera(){
   const [yaw,pitch,zoom]=e.camera||[-.45,.27,1]
-  state.camera={yaw,pitch,zoom};state.auto=true;request()
+  state.camera={yaw,pitch:n===9&&state.p.state!==undefined&&![9,10,12].includes(state.p.state)?.22:pitch,zoom};state.auto=true;request()
 }
 function play(value){
-  state.running=value;last=0
-  $('#play').title=value?'Pause (Space)':'Play (Space)'
-  $('#play').innerHTML=icon(value?'pause':'play')
+  state.running=value&&!e.still;last=0
+  if(value&&e.orbit)state.auto=true
+  $('#play').hidden=$('#speed').hidden=!!e.still
+  $('#play').title=state.running?'Pause (Space)':'Play (Space)'
+  $('#play').innerHTML=icon(state.running?'pause':'play')
   request()
 }
 function options(list){return list.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')}
@@ -65,17 +74,26 @@ function update(k,v,manual=true){
   }
   if(manual){
     if(n!==9||!['light','slice'].includes(k))state.cache={};$('#preset').value=-1
-    if(e.change)e.change(state,k)
+    if(e.change)e.change(state,k);syncCamera()
   }
   request()
 }
+function syncCamera(){
+  const p=state.p
+  state.flat=n===20&&[2,3].includes(p.view)||n===17&&p.lab===1
+  state.section=n===9&&p.mode>=3||n===19&&p.mode===1
+  $('.camera').hidden=!e.camera||state.flat
+  canvas.style.cursor=e.camera&&!state.flat&&!state.section?'grab':e.place?'crosshair':'default'
+  $('#hint').textContent=state.section?'Scroll to zoom':state.flat?'Space to pause':e.hint||(e.camera?'Drag to orbit · Scroll to zoom':'Space to pause')
+  $('#play').hidden=$('#speed').hidden=!!e.still||state.section
+}
 function reset(which=0){
-  state={t:0,p:{},grid:e.grid??true,spatial:!!e.camera,cache:{},count:0}
+  state?.dispose?.();state={repaint:request,t:0,p:{},grid:e.grid??true,spatial:!!e.camera,cache:{},count:0}
   camera();$('#grid').classList.toggle('active',state.grid)
   $('#speed').value=1;$('#preset').value=which
   const pres=Object.values(e.presets)[which]
   for(const [k,[name,a,b,step,start]] of Object.entries(e.inputs))update(k,pres[k]??(Array.isArray(a)?b||0:start),false)
-  if(n===9&&![9,10,12].includes(state.p.state))state.camera.pitch=.22;play(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  if(n===9&&![9,10,12].includes(state.p.state))state.camera.pitch=.22;play(!e.still&&!matchMedia('(prefers-reduced-motion: reduce)').matches);syncCamera()
 }
 function hideTip(){tip.hidden=true;pinned=null}
 function info(el){
@@ -152,7 +170,7 @@ $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():docu
 $('#home').onclick=camera
 function zoom(f){state.camera.zoom=clamp(state.camera.zoom*f,.4,n===9?22:2.8);request()}
 $('#zoomIn').onclick=()=>zoom(1.2);$('#zoomOut').onclick=()=>zoom(1/1.2)
-canvas.onwheel=ev=>{if(e.camera){ev.preventDefault();zoom(Math.exp(-ev.deltaY*.001))}}
+canvas.onwheel=ev=>{if(e.camera&&!state.flat){ev.preventDefault();zoom(Math.exp(-ev.deltaY*.001))}}
 canvas.onpointerdown=ev=>{
   canvas.setPointerCapture(ev.pointerId)
   drag=[ev.clientX,ev.clientY]
@@ -160,8 +178,8 @@ canvas.onpointerdown=ev=>{
 }
 canvas.onpointermove=ev=>{
   if(!drag)return
-  if(e.camera){
-    state.auto=false
+  if(e.camera&&!state.flat&&!state.section){
+    if(e.orbit&&state.running)play(false);state.auto=false
     state.camera.yaw+=(ev.clientX-drag[0])*.008
     state.camera.pitch=clamp(state.camera.pitch+(ev.clientY-drag[1])*.008,-1.55,1.55)
   }else if(e.place)e.place(state,ev.offsetX,ev.offsetY,update)
@@ -176,7 +194,7 @@ document.addEventListener('keydown',ev=>{
   if(lib.open||book.open||ev.target.matches('input,select'))return
   if(ev.key==='ArrowLeft')navigate(-1)
   if(ev.key==='ArrowRight')navigate(1)
-  if(ev.key===' '&&!ev.target.closest('button')){ev.preventDefault();play(!state.running)}
+  if(ev.key===' '&&!e.still&&!ev.target.closest('button')){ev.preventDefault();play(!state.running)}
   if(ev.key==='f')$('#full').click()
   if(ev.key==='h'&&innerWidth>820)$('#wide').click()
 })

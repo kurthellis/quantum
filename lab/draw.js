@@ -11,6 +11,8 @@ export function surface(w,h){
   const c=document.createElement('canvas'); c.width=w;c.height=h
   return c.getContext('2d')
 }
+const sprites=new Map()
+let backdrop,backKey
 const stars=seq(1500,((rng)=>()=>[rng(),rng(),rng(),rng()])(random()))
 export function brush(canvas,state){
   const g=canvas.getContext('2d'), w=canvas.clientWidth,h=canvas.clientHeight
@@ -48,7 +50,21 @@ export function brush(canvas,state){
     rect(x-r,y-r,2*r,2*r,grd);g.restore()
   }
   function dot(p,r=3,color=C){
-    glow(p,r*5,color,.74);circle(p,r,color,color,0);circle(p,r*.52,W,W,0)
+    const id=color+'-'+r
+    const radius=Math.ceil(r*5)
+    if(!sprites.has(id)){
+      const layer=surface(radius*4,radius*4)
+      const half=radius*2
+      const grad=layer.createRadialGradient(half,half,0,half,half,half)
+      grad.addColorStop(0,color+'bb');grad.addColorStop(.24,color+'50');grad.addColorStop(1,color+'00')
+      layer.fillStyle=grad;layer.fillRect(0,0,half*2,half*2)
+      for(const [size,k] of [[r*2,color],[r,W]]){
+        layer.fillStyle=k;layer.beginPath();layer.arc(half,half,size,0,TAU);layer.fill()
+      }
+      if(sprites.size>80)sprites.clear()
+      sprites.set(id,layer.canvas)
+    }
+    g.drawImage(sprites.get(id),p[0]-radius,p[1]-radius,2*radius,2*radius)
   }
   function label(str,x,y,color=M,size=12,align='center',font='Segoe UI'){
     g.font=size+'px "'+font+'", sans-serif';g.textAlign=align;g.textBaseline='middle'
@@ -102,12 +118,25 @@ export function brush(canvas,state){
     label(fmt(t,2)+' '+units,x,y+r*.43,W,max(10,min(15,r*.28)),'center','Consolas')
     label(title,x,y-r-16,color,12)
   }
-  rect(0,0,w,h,'#050912');glow([X,Y],max(w,H)*.72,'#13336b',.42)
+  const key=[w,h,dpr,top,state.spatial].join('/')
+  if(backKey!==key){
+    backKey=key
+    rect(0,0,w,h,'#050912');glow([X,Y],max(w,H)*.72,'#13336b',.42)
   g.fillStyle='#bdd8ff'
   for(let i=0;i<min(1500,w*h/710);i++){
     const [x,y,r,a]=stars[i]
     g.globalAlpha=a*a*(state.spatial?.62:.24);g.fillRect(w*x,h*y,.45+1.1*r,.45+1.1*r)
   }
   g.globalAlpha=1
-  return {g,w,h,top,H,X,Y,S,project,rect,path,line,circle,glow,dot,label,arrow,graph,axes,mesh,clock}
+    backdrop=surface(canvas.width,canvas.height)
+    backdrop.drawImage(canvas,0,0)
+  }else g.drawImage(backdrop.canvas,0,0,w,h)
+
+  // Batch the small segments in vector fields and joint wavefunctions.
+  function strokes(segments,color,width=1){
+    g.beginPath()
+    for(const [a,b] of segments){g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}
+    g.strokeStyle=color;g.lineWidth=width;g.stroke()
+  }
+  return {g,strokes,w,h,top,H,X,Y,S,project,rect,path,line,circle,glow,dot,label,arrow,graph,axes,mesh,clock}
 }

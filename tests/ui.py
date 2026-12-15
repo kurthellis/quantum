@@ -28,7 +28,7 @@ def verify(page):
         initial = page.inner_text("#metrics")
         elements = page.locator("#controls input,#controls select")
         assert elements.count()
-        page.click("#play") if "Pause" in page.get_attribute("#play","title") else None
+        page.click("#play") if page.is_visible("#play") and "Pause" in page.get_attribute("#play","title") else None
         settle(page)
         paints = page.evaluate("paints")
         page.wait_for_timeout(90)
@@ -107,6 +107,7 @@ def interactive(page):
     page.mouse.click(x+51,y+20)
     assert page.input_value("#ix")!="2"
     choose(page,20)
+    page.wait_for_selector('canvas[data-rays="ready"]',timeout=30000)
     page.locator("#iinner").press("Home")
     settle(page)
     assert "0.0995" in page.inner_text("#metrics")
@@ -176,8 +177,10 @@ def sweep(page):
 
 def performance(page):
     fps={}
-    for n in (1,9,12,16,19,20):
+    for n in (1,4,7,9,11,12,16,17,19,20):
         choose(page,n)
+        if n==20:
+            page.wait_for_selector('canvas[data-rays="ready"]',timeout=30000)
         fps[n]=page.evaluate("""async()=>{
             const initial=paints,t0=performance.now()
             await new Promise(ok=>setTimeout(ok,1400))

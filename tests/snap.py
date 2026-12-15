@@ -1,24 +1,23 @@
-"""Capture the real interface using installed Chrome. Run from the project root."""
-from playwright.sync_api import sync_playwright
+"""Inspect a selection of actual renders, e.g. python tests/snap.py 1 9:2 20."""
 from pathlib import Path
 from PIL import Image
 import sys
+from check import browser_session,ROOT
+from ui import settle,choose
 
-OUT = Path("test-output")
+OUT=ROOT/"test-output"
 OUT.mkdir(exist_ok=True)
-with sync_playwright() as driver:
-    browser = driver.chromium.launch(channel="chrome", headless=True)
-    page = browser.new_page(viewport={"width": 1480, "height": 920})
-    page.on("pageerror", lambda error: print("PAGE ERROR", error))
-    page.on("console", lambda msg: print(msg.text) if msg.type == "error" else None)
+with browser_session() as (page,url):
     for arg in sys.argv[1:] or ["9"]:
-        n, _, preset = arg.partition(":")
-        page.goto("http://127.0.0.1:8743/?id=" + arg + "#" + n)
-        page.wait_for_timeout(550)
+        n,_,preset=arg.partition(":")
+        choose(page,int(n))
         if preset:
             page.select_option("#preset",preset)
-            page.wait_for_timeout(550)
-        page.screenshot(path=OUT / (arg.replace(":","-")+".png"))
-        im = Image.open(OUT / (arg.replace(":","-")+".png"))
-        im.resize((740,460)).save(OUT / ("s"+arg.replace(":","-")+".png"))
-    browser.close()
+        if int(n)==20 and not preset:
+            page.wait_for_selector('canvas[data-rays="ready"]',timeout=30000)
+        settle(page)
+        name=arg.replace(":","-")+".png"
+        page.screenshot(path=OUT/name)
+        im=Image.open(OUT/name)
+        im.resize((740,460)).save(OUT/("s"+name))
+

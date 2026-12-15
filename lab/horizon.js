@@ -1,3 +1,4 @@
+import {optics} from './optics.js'
 import {C,A,V,P,G,W,M,L,seq,scale,fmt,clamp,random,cos,sin,sqrt,min,max,TAU,exp} from './draw.js'
 // Radii in Schwarzschild radii, times in rs/c. Radial release at rest at infinity.
 export const radiusKm=mass=>2.95325*mass
@@ -21,13 +22,13 @@ function fall(d,s,p,t){
   label('Horizon',px(1)+9,py(T)+16,P,12,'left')
   const r=rain(x0,now)
   path(seq(321,i=>at(rain(x0,i/320*end),i/320*end)),C,2.6)
-  path(seq(401,i=>{const x=1+3*exp(-i*.03);return at(x,min(distant(x0,x),T))}),A,2.3)
+  path(seq(401,i=>{const x=1+3*exp(-i*.03);return at(x,distant(x0,x))}).filter(point=>point[1]>=py(T)),A,2.3)
   dot(at(r,now),5,C)
   if(r>1&&distant(x0,r)<T)dot(at(r,distant(x0,r)),4,A)
   if(p.view===2){
-    for(let i=.25;i<=4.4;i+=.4)for(let j=.6;j<T;j+=1.1){
+    for(let i=.36;i<=4.4;i+=.47)for(let j=.6;j<T-.25;j+=1.1){
       const v=-1/sqrt(i)
-      path([at(i+.24*(v-1),j+.24),at(i,j),at(i+.24*(v+1),j+.24)],V+'bd',1.5)
+      path([at(i+.115*(v-1),j+.115),at(i,j),at(i+.115*(v+1),j+.115)],V+'bd',1.5)
     }
   }
   label('Free fall  τ',w*.4,top+9,C,13);label('Distant  t',w*.66,top+9,A,13)
@@ -87,16 +88,16 @@ function exterior(d,s,p,t){
   label('At infinity   '+t.toFixed(1)+' s',X,top+17,W,14,'center','Consolas')
 }
 function draw(d,s,p,t){
-  if(p.view<2)exterior(d,s,p,t);else fall(d,s,p,t)
+  if(p.view===4)optics(d,s,p,t,lapse);else if(p.view<2)exterior(d,s,p,t);else fall(d,s,p,t)
   const a=lapse(p.inner)
   return [{'A / infinity':fmt(a,4),'Horizon':fmt(radiusKm(p.mass))+' km','B / infinity':fmt(lapse(p.outer),4),'Redshift A → ∞':fmt(1/a-1,4)},
     '√(1 − 1 / '+p.inner+') = '+fmt(a,4)+'  ·  1 rₛ/c = '+fmt(radiusKm(p.mass)/299792.458*1e6)+' µs']
 }
 export const horizon={20:{
   title:'The Edge of Time',question:'How much time passes on a clock held just outside the horizon?',
-  camera:[-.32,.34,1],kind:'Schwarzschild',orbit:.036,
-  inputs:{view:['Geometry',['Horizon','Embedding','Rain coordinates','Compare times']],mass:['Mass',1,80,1,12,' M☉'],inner:['Clock A radius',1.01,4,.01,1.18,' rₛ'],outer:['Clock B radius',2,6,.05,4.6,' rₛ']},
-  presets:{'Near horizon':{},'Spatial slice':{view:1,inner:1.55},'Crossing':{view:2},'Equal rates':{inner:3,outer:3}},
+  camera:[-.32,.34,1],kind:'Schwarzschild',orbit:0,
+  inputs:{view:['Geometry',['Horizon','Embedding','Rain coordinates','Compare times','Lensed disk'],4],mass:['Mass',1,80,1,12,' M☉'],inner:['Clock A radius',1.01,4,.01,1.18,' rₛ'],outer:['Clock B radius',2,6,.05,4.6,' rₛ']},
+  presets:{'Distant sky':{},'Near horizon':{view:0},'Spatial slice':{view:1,inner:1.55},'Crossing':{view:2},'Equal rates':{inner:3,outer:3}},
   eq:'[rₛ] = 2[G][M] / [c]²<br>[dτ] / [dt] = √(1 − [rₛ] / [r])<br>1 + [z] = [dt] / [dτ]',
   symbols:{
     'dτ':'Proper time|seconds|Time measured locally on the held clock. Its ticks set the cyan readout. Each local observer experiences normal ticking.',
@@ -109,8 +110,8 @@ export const horizon={20:{
     dt:'Distant time|seconds|Schwarzschild coordinate time coincides with proper time for a stationary observer at infinity. Compare with the two dials.'
   },
   notes:[
-    'Carry two identical clocks to different radii, support them there and compare their ticks by radio. The deeper clock sends a lower frequency to infinity. Each works normally in its own surroundings.|Holding still requires ever more acceleration near the horizon. At or inside it there is no stationary clock. A freely falling clock crosses in finite proper time.',
-    'Exact exterior Schwarzschild vacuum, zero spin and charge. Set dr = dθ = dφ = 0 in the metric to get the lapse for r > rₛ. Rings locate static radii. The glow and flecks are decorative. This is a coordinate illustration, not a view through a telescope.|Embedding shows only the equatorial, constant Schwarzschild time spatial metric, with height 2√[rₛ(r − rₛ)]. The height is an auxiliary dimension. The horizon sphere in the first view shows areal radius, not the optical shadow.',
+    'Carry two identical clocks to different radii, support them there and compare their ticks by radio. The deeper clock sends a lower frequency to infinity. Each works normally in its own surroundings.|Holding still requires ever more acceleration near the horizon. At or inside it there is no stationary clock. A freely falling clock crosses in finite proper time.|Distant sky traces rays backward to an ideal thin disk. The dark region is a shadow, larger than the horizon. Drag vertically to see the far side lifted above the hole. Switch to Horizon to see the actual clock positions. The two dials are independent held-clock readouts.',
+    'Exact exterior Schwarzschild vacuum, zero spin and charge. Set dr = dθ = dφ = 0 in the metric to get the lapse for r > rₛ. Rings locate static radii. In Horizon and Embedding views the glow and flecks are decorative. This is a coordinate illustration, not a view through a telescope.|Embedding shows only the equatorial, constant Schwarzschild time spatial metric, with height 2√[rₛ(r − rₛ)]. The height is an auxiliary dimension. The Horizon sphere shows areal radius, not the optical shadow.|For Distant sky let u = rₛ/r and measure impact b in rₛ. We integrate u″ + u = 3u²/2 from u(0) = 0, u′(0) = 1/b by RK4 in orbital angle. We shade the first equatorial intersection between 3 and 10 rₛ, up to four half-turns. The ring guide marks the critical impact 3√3/2. Emissivity, asymmetry, color and bloom are artistic. No radiative transfer or observed clock signals are simulated.',
     'Switch to Rain coordinates. Lengths use rₛ and times rₛ/c. Start the plot at r = 4 on a geodesic falling from rest at infinity. Integrate dr/dτ = −1/√r to obtain r = (8 − 3τ/2)^(2/3). Painlevé–Gullstrand time equals proper time along that fall up to a constant. Violet marks show radial null slopes dr/dT = −1/√r ± 1 in these coordinates.|The amber curve uses a different vertical coordinate, Schwarzschild t, obtained from dt/dτ = 1/(1−1/r). It diverges at the horizon. The two dots mark the same event when both fit. This is a coordinate comparison, not the arrival times of photographs. The chart always starts at four radii and repeats up to the singularity.'
-  ],sources:[['Princeton · Schwarzschild geometry','https://assets.press.princeton.edu/chapters/s4-10772.pdf'],['Hamilton · General Relativity, Black Holes and Cosmology','https://jila.colorado.edu/~ajsh/courses/astr5770_25/grbook.pdf']],draw
+  ],sources:[['Luminet · Image of a spherical black hole','https://articles.adsabs.harvard.edu/pdf/1979A%26A....75..228L'],['Princeton · Schwarzschild geometry','https://assets.press.princeton.edu/chapters/s4-10772.pdf'],['Hamilton · General Relativity, Black Holes and Cosmology','https://jila.colorado.edu/~ajsh/courses/astr5770_25/grbook.pdf']],draw
 }}
