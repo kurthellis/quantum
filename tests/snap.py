@@ -1,6 +1,7 @@
 """Capture the real interface using installed Chrome. Run from the project root."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
+from PIL import Image
 import sys
 
 OUT = Path("test-output")
@@ -18,4 +19,6 @@ with sync_playwright() as driver:
             page.select_option("#preset",preset)
             page.wait_for_timeout(550)
         page.screenshot(path=OUT / (arg.replace(":","-")+".png"))
+        im = Image.open(OUT / (arg.replace(":","-")+".png"))
+        im.resize((740,460)).save(OUT / ("s"+arg.replace(":","-")+".png"))
     browser.close()

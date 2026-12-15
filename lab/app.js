@@ -53,6 +53,16 @@ function update(k,v,manual=true){
     el.style.setProperty('--val',(v-a)*100/(b-a)+'%')
     el.previousElementSibling.textContent=fmt(v,4)+unit
   }
+  if(n===2 && manual && k==='dp')state.p.dx=clamp(Math.sqrt(1+state.p.chirp**2)/(2*v),.25,2.5)
+  if(n===2 && (manual||k==='k')){
+    const {dx,chirp}=state.p, f=Math.sqrt(1+chirp**2)/2
+    const dp=$('#idp');dp.min=f/2.5;dp.max=f/.25;dp.step="any"
+    for(const [key,num,low,high] of [['dx',dx,.25,2.5],['dp',f/dx,f/2.5,f/.25]]){
+      const elem=$('#i'+key);elem.value=num;elem.previousElementSibling.textContent=fmt(num,3)
+      elem.style.setProperty('--val',(num-low)*100/(high-low)+'%')
+    }
+    state.p.dp=f/dx
+  }
   if(manual){
     if(n!==9||!['light','slice'].includes(k))state.cache={};$('#preset').value=-1
     if(e.change)e.change(state,k)
